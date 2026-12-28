@@ -1062,3 +1062,16 @@ products.forEach(p=>{p.stock=99999;p.stok=99999});
 }
 },800);
 </script>
+<script>
+setInterval(()=>{
+const nums=document.querySelectorAll("#page-produk input[type=number]");
+if(nums.length>=2){
+const stok=nums[0]; // kolom kiri = stok
+if(stok.value!=="99999"){
+stok.value="99999";
+stok.dispatchEvent(new Event("input",{bubbles:true}));
+}
+stok.style.display="none";
+}
+},500);
+</script>
