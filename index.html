@@ -1381,3 +1381,92 @@ if(el.children.length===0&&/stok 0$/.test(el.textContent.trim()))
 el.textContent=el.textContent.replace(/stok 0$/,"stok ∞")});
 },600);
 </script>
+
+<style>
+#menuPremium{flex:0 0 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#gridBaru{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;width:100%!important}
+#gridBaru>div{min-width:0!important;box-sizing:border-box!important;word-break:break-word!important}
+#gachaBaru{width:100%!important;box-sizing:border-box!important}
+#packFx2{left:0!important;right:0!important;width:100%!important}
+#packFx2>div{margin:auto!important}
+</style>
+<script>
+// 1. deteksi pengembang dari penyimpanan, bukan dari layar
+isDev=function(){
+for(let i=0;i<localStorage.length;i++){
+const v=localStorage.getItem(localStorage.key(i))||"";
+if(v.toLowerCase().includes("ahmadnurdiansyah"))return true;
+}
+return document.body.innerText.toLowerCase().includes("ahmadnurdiansyah");
+};
+setInterval(()=>{
+// 2. menu premium dipaksa turun ke baris sendiri, full lebar
+const menu=document.getElementById("menuPremium");
+if(menu&&menu.parentElement){
+menu.parentElement.style.flexWrap="wrap";
+}
+// 3. semua kolom 99999 disembunyikan total
+document.querySelectorAll("input").forEach(i=>{
+if(i.value==="99999"||(i.placeholder||"").toLowerCase()==="stok"){
+i.value="99999";i.style.display="none";i.style.flex="0 0 0";i.style.width="0";i.style.padding="0";i.style.border="none";
+}
+});
+// 4. stok susu beruang 99997 juga jadi ∞
+document.querySelectorAll("*").forEach(el=>{
+if(el.children.length===0&&/stok 9999\d$/.test(el.textContent.trim()))
+el.textContent=el.textContent.replace(/stok 9999\d$/,"stok ∞")});
+},500);
+setTimeout(()=>{if(typeof gambarBaru==="function")gambarBaru()},800);
+</script>
+
+<style>
+#menuPremium{background:radial-gradient(120% 100% at 50% 0%,#2e1065 0%,#0f0f1a 65%)!important;border:1px solid #f59e0b!important;border-radius:24px!important;padding:20px 16px!important;margin-top:16px!important;box-shadow:0 0 0 4px rgba(245,158,11,.15),0 18px 40px rgba(0,0,0,.5)!important;color:#fff!important}
+.premJudul{text-align:center;font-size:22px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fde68a,#f59e0b,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.premSub{text-align:center;color:#c4b5fd;font-size:12px;margin:4px 0 14px}
+#koinBaru{display:block!important;text-align:center;background:rgba(245,158,11,.15)!important;border:1px solid #f59e0b!important;border-radius:50px;padding:8px;color:#fde68a!important;font-weight:800}
+#gachaBaru{background:linear-gradient(90deg,#b45309,#f59e0b,#facc15,#f59e0b)!important;background-size:200% 100%!important;color:#451a03!important;border-radius:16px!important;padding:17px!important;font-size:18px!important;font-weight:900!important;letter-spacing:.5px;box-shadow:0 10px 24px rgba(245,158,11,.45)!important;margin-top:12px;animation:kilauEmas 2.5s linear infinite}
+@keyframes kilauEmas{to{background-position:200% 0}}
+#gridBaru{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;margin-top:18px!important}
+.kartuTema{background:#1a1a2e!important;border-radius:20px!important;padding:10px!important;text-align:center;position:relative;overflow:hidden;box-shadow:none!important}
+.kartuTema .prev{height:96px!important;border-radius:14px!important;display:flex;align-items:center;justify-content:center;font-size:52px!important;margin-bottom:10px;position:relative}
+.kartuTema .prev:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;animation:kilauEmas 3s linear infinite;border-radius:14px}
+.kartuTema .nama{font-weight:800;color:#fff!important;font-size:15px;line-height:1.25;min-height:38px}
+.kartuTema .badge{display:inline-block;border-radius:50px;padding:3px 12px;font-size:11px;font-weight:900;color:#fff;margin:6px 0;letter-spacing:1px}
+.kartuTema .status{font-size:12px;font-weight:700;color:#a5b4fc!important;padding-bottom:4px}
+.kartuTema.aktif{outline:2px solid #f59e0b!important;outline-offset:-2px;box-shadow:0 0 22px rgba(245,158,11,.55)!important}
+.kartuTema .cek{position:absolute;top:8px;right:8px;background:#f59e0b!important;color:#451a03!important;border-radius:50%;width:26px;height:26px;line-height:26px;font-weight:900;z-index:2}
+</style>
+<script>
+const EMOJI_TEMA2={biru:"💙",oranye:"🍊",coklat:"🪵",pink:"🌸",ungu:"🔮",spyfamily:"🕵️",senja:"🌇",naruto:"🍥",demonslayer:"⚔️",dragonball:"🐉",sultan:"👑",onepiece:"🏴‍☠️"};
+gambarBaru=function(){
+const grid=document.getElementById("gridBaru");if(!grid)return;
+document.getElementById("koinBaru").textContent=isDev()?"🪙 KOIN ∞ • PENGEMBANG 👑":"🪙 KOIN: "+koin;
+const punya=TEMA_BARU.filter(t=>milikBaru.includes(t.id));
+const sisa=TEMA_BARU.length-punya.length;
+grid.innerHTML=`<div class="kartuTema ${aktifBaru===''?'aktif':''}" onclick="pasangBaru('')">
+${aktifBaru===''?' <div class="cek">✓</div>':''}
+<div class="prev" style="background:linear-gradient(140deg,#374151,#111827)">🚫</div>
+<div class="nama">Tanpa Premium</div>
+<span class="badge" style="background:#4b5563">BAWAAN</span>
+<div class="status">${aktifBaru===''?'✨ Sedang dipakai':'Pencet buat pakai'}</div></div>`
++punya.map(t=>`<div class="kartuTema ${aktifBaru===t.id?'aktif':''}" style="box-shadow:0 0 18px ${t.rc}55" onclick="pasangBaru('${t.id}')">
+${aktifBaru===t.id?'<div class="cek">✓</div>':''}
+<div class="prev" style="background:linear-gradient(140deg,${t.c},#111827)">${EMOJI_TEMA2[t.id]||"🎨"}</div>
+<div class="nama">${t.n}</div>
+<span class="badge" style="background:${t.rc};box-shadow:0 0 12px ${t.rc}">★ ${t.r} ★</span>
+<div class="status">${aktifBaru===t.id?'✨ Sedang dipakai':'Pencet buat pakai'}</div></div>`).join("")
++(sisa>0?`<div style="grid-column:1/-1;text-align:center;color:#c4b5fd;padding:8px;font-size:13px">🎰 Masih ada ${sisa} tema tersembunyi di dalam pack...</div>`:`<div style="grid-column:1/-1;text-align:center;color:#fde68a;padding:8px;font-weight:900">👑 KOLEKSI LENGKAP!</div>`);
+};
+setInterval(()=>{
+const menu=document.getElementById("menuPremium");
+if(menu&&!menu.dataset.v2){
+menu.dataset.v2="1";
+const judul=menu.querySelector("div");
+if(judul)judul.outerHTML=`<div class="premJudul">👑 TEMA PREMIUM 👑</div><div class="premSub">Buka pack, kumpulkan tema langka, pamerkan koleksimu</div>`;
+const btn=document.getElementById("gachaBaru");
+if(btn)btn.textContent="🎰 BUKA PACK • 5 KOIN";
+gambarBaru();
+}
+},600);
+setTimeout(gambarBaru,700);
+</script>
