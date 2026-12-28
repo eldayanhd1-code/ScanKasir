@@ -335,3 +335,26 @@ canvas.width=canvas.height=300;
 const ctx=canvas.getContext("2d");
 const s=Math.min(img.width,img.height);
 ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300
+const file=input.files[0]; if(!file) return;
+const reader=new FileReader();
+reader.onload=async e=>{
+  try{ await db.collection('produk').doc(id).update({foto:e.target.result}); toast('Foto tersimpan'); }
+  catch(err){ toast(err.message); }
+};
+reader.readAsDataURL(file);
+}
+function renderProduk(){
+  const el=document.getElementById('listProduk');
+  if(!produk.length){ el.innerHTML='<p style="color:#888">Belum ada produk.</p>'; return; }
+  el.innerHTML=produk.map(p=>`
+  <div class="item">
+    ${p.foto?`<img src="${p.foto}">`:'<div style="width:52px;height:52px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>'}
+    <div style="flex:1"><b>${esc(p.nama)}</b><br><small>${fmt(p.harga)} • Stok ${p.stok||0}</small></div>
+    <button class="small" onclick="ubahStok('${p.id}',1)">+Stok</button>
+    <label class="small" style="background:#eee;padding:8px 10px;border-radius:8px;cursor:pointer">Foto<input type="file" accept="image/*" hidden onchange="uploadPhoto(this,'${p.id}')"></label>
+    <button class="small danger" onclick="hapusProduk('${p.id}')">Hapus</button>
+  </div>`).join('');
+}
+</script>
+</body>
+</html>
