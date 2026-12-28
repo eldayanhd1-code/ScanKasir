@@ -268,6 +268,42 @@ alert("Gagal baca foto, coba lagi bos.");
 }
 e.target.value="";
  }
+ async function kenaliDariScan(){
+const v=document.querySelector("#reader video");
+if(!v)return alert("Kameranya belum nyala bos.");
+const punyaFoto=products.filter(p=>p.photo);
+if(!punyaFoto.length)return alert("Belum ada produk yang punya foto contoh bos.");
+const tandaBaru=tandaFoto(v);
+let terbaik=null,jarakTerbaik=1e18;
+for(const p of punyaFoto){
+const imgContoh=await muatGambar(p.photo);
+const tandaContoh=tandaFoto(imgContoh);
+let jarak=0;
+for(let i=0;i<tandaBaru.length;i+=4){
+jarak+=Math.abs(tandaBaru[i]-tandaContoh[i]);
+jarak+=Math.abs(tandaBaru[i+1]-tandaContoh[i+1]);
+jarak+=Math.abs(tandaBaru[i+2]-tandaContoh[i+2]);
+}
+if(jarak<jarakTerbaik){jarakTerbaik=jarak;terbaik=p;}
+}
+const mirip=Math.max(0,Math.round(100-jarakTerbaik/768/2.55));
+if(terbaik&&mirip>=55){
+addCart(terbaik.id);
+alert("Ketemu: "+terbaik.name+" mirip "+mirip+"%, masuk keranjang.");
+}else{
+alert("Gak yakin bos, paling mirip cuma "+mirip+"%. Deketin mereknya ke kamera, coba lagi.");
+}
+}
+setInterval(()=>{
+const r=document.getElementById("reader");
+if(r&&r.querySelector("video")&&!document.getElementById("btnKenali")){
+const b=document.createElement("button");
+b.id="btnKenali";b.textContent="Kenali Merek";
+b.style.cssText="width:100%;padding:14px;margin-top:8px;font-size:16px";
+b.onclick=kenaliDariScan;
+r.after(b);
+}
+},500);
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
 if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
