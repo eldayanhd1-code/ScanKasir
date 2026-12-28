@@ -181,7 +181,8 @@ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dat
 }
 function filtered(q){q=q.toLowerCase();return products.filter(p=>p.name.toLowerCase().includes(q)||String(p.barcode).includes(q));}
 function renderKasir(){
-const list=filtered($("searchKasir").value);
+const q=$("searchKasir").value.trim();
+const list=q?filtered(q):products.slice(0,3);
 $("kasirList").innerHTML=list.map(p=>`
 <div class="item"><div><b>${p.name}</b><div class="small">${rp(p.price)} • stok ${p.stock}</div></div>
 <button class="btn2" onclick="addCart('${p.id}')">+ Keranjang</button></div>`).join("")||'<p class="small">Produk belum ada, tambah di menu Produk.</p>';
