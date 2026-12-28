@@ -734,3 +734,90 @@ if(el&&!el.querySelector("img"))el.textContent=toko.charAt(0).toUpperCase();
 });
 },1000);
  </script>
+<script>
+(function(){
+// --- identitas HP ini ---
+let devId=localStorage.getItem("skDevId");
+if(!devId){devId="dev"+Date.now()+Math.random().toString(36).slice(2,7);localStorage.setItem("skDevId",devId)}
+function namaHP(){
+const ua=navigator.userAgent;
+const m=ua.match(/\(([^;]+);([^)]+)\)/);
+return m?m[2].trim():"HP / Browser";
+}
+// --- daftarkan HP ini + cek kalau di-kick ---
+setInterval(async()=>{
+try{
+const u=auth.currentUser; if(!u)return;
+const ref=db.collection("users").doc(u.uid).collection("devices").doc(devId);
+const snap=await ref.get();
+if(snap.exists&&snap.data().kicked){await ref.delete();alert("HP ini dikeluarkan dari akun.");auth.signOut();return}
+await ref.set({nama:namaHP(),terakhir:Date.now(),kicked:false},{merge:true});
+}catch(e){}
+},5000);
+
+// --- ubah grid: hapus Kasir Cicil, Rek Keluarga jadi List HP ---
+document.querySelectorAll(".danaGrid > div").forEach(d=>{
+if(d.textContent.includes("Kasir Cicil"))d.remove();
+if(d.textContent.includes("Rek.")){
+d.innerHTML=`<div class="ic">📱</div>List HP<small>HP tersambung</small>`;
+d.onclick=bukaListHP;
+}
+});
+
+// --- halaman List HP ---
+const modal=document.createElement("div");
+modal.style="display:none;position:fixed;inset:0;background:#f4f6f8;z-index:99;overflow:auto;padding:16px";
+modal.innerHTML=`<h2>📱 List HP Tersambung</h2><div id="listHP"></div>
+<button class="btn" onclick="this.parentElement.style.display='none'">Tutup</button>`;
+document.body.appendChild(modal);
+
+async function bukaListHP(){
+modal.style.display="block";
+const el=document.getElementById("listHP");
+el.innerHTML="Memuat...";
+const u=auth.currentUser; if(!u){el.innerHTML="Belum login";return}
+const snap=await db.collection("users").doc(u.uid).collection("devices").get();
+el.innerHTML="";
+snap.forEach(doc=>{
+const d=doc.data();
+const ini=doc.id===devId;
+const waktu=new Date(d.terakhir||0).toLocaleString("id-ID");
+el.innerHTML+=`<div class="card"><b>📱 ${d.nama||"HP"}</b> ${ini?"<span style='color:#16a34a'>(HP ini)</span>":""}
+<br><small>Terakhir aktif: ${waktu}</small>
+${ini?"":`<br><button class="btn danger" onclick="kickHP('${doc.id}')">Keluarkan HP ini</button>`}
+</div>`;
+});
+if(!snap.size)el.innerHTML="<p>Belum ada HP tercatat.</p>";
+}
+window.kickHP=async id=>{
+if(!confirm("Keluarkan HP ini dari akun?"))return;
+await db.collection("users").doc(auth.currentUser.uid).collection("devices").doc(id).update({kicked:true});
+alert("HP dikeluarkan. Dia akan logout otomatis.");
+bukaListHP();
+};
+
+// --- menu Ubah Sandi di bawah Pengaturan ---
+document.querySelectorAll(".danaMenu > div").forEach(d=>{
+if(d.textContent.includes("Pengaturan")&&!document.getElementById("menuSandi")){
+const m=document.createElement("div");
+m.id="menuSandi";
+m.innerHTML="<span>🔑 Ubah Sandi</span><span>›</span>";
+m.onclick=ubahSandi;
+d.after(m);
+}
+});
+async function ubahSandi(){
+const u=auth.currentUser; if(!u)return alert("Belum login");
+const lama=prompt("Sandi lama:");
+if(!lama)return;
+const baru=prompt("Sandi baru (minimal 6 karakter):");
+if(!baru||baru.length<6)return alert("Sandi baru minimal 6 karakter");
+try{
+const cred=firebase.auth.EmailAuthProvider.credential(u.email,lama);
+await u.reauthenticateWithCredential(cred);
+await u.updatePassword(baru);
+alert("✅ Sandi berhasil diubah");
+}catch(e){alert("Gagal: "+e.message)}
+}
+})();
+ </script>
