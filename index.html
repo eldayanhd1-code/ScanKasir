@@ -1075,3 +1075,56 @@ stok.style.display="none";
 }
 },500);
 </script>
+<script>
+(function(){
+let modeEdit=false;
+
+// tombol + tengah = mode edit produk
+const plus=document.getElementById("ttPlus");
+if(plus){
+plus.onclick=()=>{
+modeEdit=true;
+document.querySelectorAll(".ttItem").forEach(x=>x.classList.remove("on"));
+showPage("produk");
+};
+}
+// menu Produk = mode lihat saja
+document.querySelectorAll(".ttItem").forEach(i=>{
+if(i.dataset.p==="produk"){
+i.addEventListener("click",()=>{modeEdit=false});
+}
+if(i.dataset.p!=="produk"){
+i.addEventListener("click",()=>{modeEdit=false});
+}
+});
+
+setInterval(()=>{
+// --- halaman Produk ---
+const page=document.getElementById("page-produk");
+if(page){
+page.querySelectorAll("input,select,textarea").forEach(el=>{
+const cari=/cari|search/i.test(el.placeholder||"");
+if(!cari)el.style.display=modeEdit?"":"none";
+});
+page.querySelectorAll("button").forEach(b=>{
+const t=b.textContent;
+if(/simpan|tambah|edit|hapus|update|✏️|🗑️/i.test(t)){
+b.style.display=modeEdit?"":"none";
+}
+});
+page.querySelectorAll("label,h2,h3").forEach(el=>{
+if(/tambah produk|edit produk|nama produk|harga|barcode/i.test(el.textContent)&&el.children.length===0){
+el.style.display=modeEdit?"":"none";
+}
+});
+}
+// --- halaman Kasir: sembunyikan tombol edit/tambah produk ---
+const kasir=document.getElementById("page-kasir");
+if(kasir){
+kasir.querySelectorAll("button").forEach(b=>{
+if(/tambah produk|edit produk/i.test(b.textContent))b.style.display="none";
+});
+}
+},600);
+})();
+</script>
