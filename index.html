@@ -14,6 +14,293 @@ body{margin:0;background:#f3f4f6;color:#111827}
 header{background:#16a34a;color:#fff;padding:14px 16px;font-weight:800;font-size:20px;position:sticky;top:0;z-index:5}
 main{padding:14px;padding-bottom:90px;max-width:640px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #d1d5db;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+.btn{background:#16a34a;color:#fff;width:100%}
+.btn2{background:#e5e7eb}
+.danger{background:#fee2e2;color:#b91c1c}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.small{font-size:13px;color:#6b7280}
+.big{font-size:24px;font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}
+nav button{flex:1;background:none;border-radius:0;padding:14px 4px}
+nav button.on{color:#16a34a}
+.hide{display:none}
+#reader{width:100%;border-radius:12px;overflow:hidden}
+.qty{width:64px!important;text-align:center}
+</style>
+</head>
+<body>
+<header>🧾 <span id="storeTitle">ScanKasir</span></header>
+<main>
+<section id="authPage" class="card">
+<h2>Masuk Toko</h2>
+<input id="username" placeholder="Username (huruf kecil, tanpa spasi)" autocomplete="username">
+<input id="password" type="password" placeholder="Password minimal 6 karakter">
+<input id="storeName" class="hide" placeholder="Nama toko">
+<button class="btn" id="authBtn" onclick="doAuth()">Login</button>
+<p class="small" id="authMsg"></p>
+<button class="btn2" style="width:100%" onclick="toggleAuth()" id="toggleBtn">Belum punya akun? Daftar</button>
+</section>
+
+<div id="appPage" class="hide">
+<section id="page-kasir">
+<div class="card">
+<button class="btn" onclick="startScan('kasir')">📷 Scan Barcode</button>
+<div id="reader" class="hide"></div>
+<input id="searchKasir" placeholder="Cari nama / barcode produk" oninput="renderKasir()">
+<div id="kasirList"></div>
+</div>
+<div class="card">
+<h3>Keranjang</h3>
+<div id="cartList"><p class="small">Masih kosong</p></div>
+<div class="item"><span>Total</span><b id="cartTotal">Rp0</b></div>
+<input id="paid" type="number" placeholder="Uang dibayar">
+<div class="item"><span>Kembalian</span><b id="change">Rp0</b></div>
+<button class="btn" onclick="checkout()">Bayar & Simpan</button>
+<p class="small" id="kasirMsg"></p>
+</div>
+</section>
+
+<section id="page-produk" class="hide">
+<div class="card">
+<h3 id="formTitle">Tambah Produk</h3>
+<input id="pBarcode" placeholder="Barcode">
+<button class="btn2" style="width:100%" onclick="startScan('produk')">📷 Scan Barcode Produk</button>
+<input id="pName" placeholder="Nama produk">
+<div class="row">
+<input id="pCost" type="number" placeholder="Harga modal">
+<input id="pPrice" type="number" placeholder="Harga jual">
+</div>
+<input id="pStock" type="number" placeholder="Stok">
+<button class="btn" onclick="saveProduct()">Simpan Produk</button>
+<button class="btn2 hide" id="cancelEdit" style="width:100%;margin-top:8px" onclick="resetForm()">Batal Edit</button>
+</div>
+<div class="card">
+<input id="searchProduk" placeholder="Cari produk" oninput="renderProduk()">
+<div id="produkList"></div>
+</div>
+</section>
+
+<section id="page-laporan" class="hide">
+<div class="card">
+<h3>Laporan Hari Ini</h3>
+<p class="small">Omzet</p><div class="big" id="repOmzet">Rp0</div>
+<p class="small">Laba kotor</p><div class="big" id="repProfit">Rp0</div>
+<p class="small" id="repCount">0 transaksi</p>
+</div>
+<div class="card"><h3>Transaksi Terakhir</h3><div id="trxList"></div></div>
+</section>
+
+<section id="page-akun" class="hide">
+<div class="card">
+<h3>Akun Toko</h3>
+<p class="small" id="accountInfo"></p>
+<input id="editStore" placeholder="Nama toko">
+<button class="btn" onclick="saveStore()">Simpan Nama Toko</button>
+</div>
+<div class="card">
+<button class="danger" style="width:100%" onclick="auth.signOut()">Logout</button>
+</div>
+</section>
+</div>
+</main>
+
+<nav id="bottomNav" class="hide">
+<button data-p="kasir" class="on" onclick="showPage('kasir')">🧾<br>Kasir</button>
+<button data-p="produk" onclick="showPage('produk')">📦<br>Produk</button>
+<button data-p="laporan" onclick="showPage('laporan')">📊<br>Laporan</button>
+<button data-p="akun" onclick="showPage('akun')">👤<br>Akun</button>
+</nav>
+
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyBUDzKjaIGuZc1sCiFA9K2jZ6C7H7szidU",
+authDomain:"scankasir-cfaf1.firebaseapp.com",
+projectId:"scankasir-cfaf1",
+storageBucket:"scankasir-cfaf1.firebasestorage.app",
+messagingSenderId:"856524374004",
+appId:"1:856524374004:web:b5ad58307f8d72367bc3a1"
+});
+const auth=firebase.auth(),db=firebase.firestore();
+let user=null,products=[],transactions=[],cart={},isRegister=false,editId=null,scanner=null,scanMode="kasir";
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const emailOf=u=>u.trim().toLowerCase()+"@scankasir.app";
+const userRef=()=>db.collection("users").doc(user.uid);
+
+function toggleAuth(){
+isRegister=!isRegister;
+$("storeName").classList.toggle("hide",!isRegister);
+$("authBtn").textContent=isRegister?"Daftar":"Login";
+$("toggleBtn").textContent=isRegister?"Sudah punya akun? Login":"Belum punya akun? Daftar";
+}
+async function doAuth(){
+const u=$("username").value.trim().toLowerCase(),p=$("password").value;
+if(!/^[a-z0-9._]{3,20}$/.test(u))return $("authMsg").textContent="Username 3-20 karakter: huruf kecil, angka, titik, garis bawah.";
+if(p.length<6)return $("authMsg").textContent="Password minimal 6 karakter.";
+$("authMsg").textContent="Tunggu...";
+try{
+if(isRegister){
+const name=$("storeName").value.trim();if(!name)return $("authMsg").textContent="Isi nama toko dulu.";
+const taken=await db.collection("usernames").doc(u).get();
+if(taken.exists)return $("authMsg").textContent="Username sudah dipakai, coba lain.";
+const cred=await auth.createUserWithEmailAndPassword(emailOf(u),p);
+await db.collection("usernames").doc(u).set({uid:cred.user.uid,createdAt:Date.now()});
+await db.collection("users").doc(cred.user.uid).collection("profile").doc("main")
+.set({username:u,storeName:name,createdAt:Date.now()});
+}else{
+await auth.signInWithEmailAndPassword(emailOf(u),p);
+}
+}catch(e){
+$("authMsg").textContent=
+e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Username atau password salah.":
+e.code==="auth/user-not-found"?"Akun tidak ditemukan, daftar dulu.":
+e.code==="auth/email-already-in-use"?"Username sudah dipakai.":
+"Gagal: "+e.message;
+}
+}
+auth.onAuthStateChanged(async u=>{
+user=u;
+$("authPage").classList.toggle("hide",!!u);
+$("appPage").classList.toggle("hide",!u);
+$("bottomNav").classList.toggle("hide",!u);
+if(!u)return;
+userRef().collection("profile").doc("main").onSnapshot(d=>{
+if(d.exists){$("storeTitle").textContent=d.data().storeName;$("editStore").value=d.data().storeName;
+$("accountInfo").textContent="Username: "+d.data().username;}
+});
+userRef().collection("products").orderBy("name").onSnapshot(s=>{
+products=s.docs.map(d=>({id:d.id,...d.data()}));renderKasir();renderProduk();
+});
+userRef().collection("transactions").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+transactions=s.docs.map(d=>({id:d.id,...d.data()}));renderLaporan();
+});
+});
+function showPage(p){
+["kasir","produk","laporan","akun"].forEach(x=>$("page-"+x).classList.toggle("hide",x!==p));
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+}
+function filtered(q){q=q.toLowerCase();return products.filter(p=>p.name.toLowerCase().includes(q)||String(p.barcode).includes(q));}
+function renderKasir(){
+const list=filtered($("searchKasir").value);
+$("kasirList").innerHTML=list.map(p=>`
+<div class="item"><div><b>${p.name}</b><div class="small">${rp(p.price)} • stok ${p.stock}</div></div>
+<button class="btn2" onclick="addCart('${p.id}')">+ Keranjang</button></div>`).join("")||'<p class="small">Produk belum ada, tambah di menu Produk.</p>';
+renderCart();
+}
+function addCart(id){
+const p=products.find(x=>x.id===id);if(!p)return;
+if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
+cart[id]=(cart[id]||0)+1;renderCart();
+}
+function setQty(id,v){
+const p=products.find(x=>x.id===id);v=Math.max(0,Math.min(Number(v)||0,p.stock));
+if(v===0)delete cart[id];else cart[id]=v;renderCart();
+}
+function cartItems(){return Object.entries(cart).map(([id,qty])=>({...products.find(p=>p.id===id),qty})).filter(x=>x.id);}
+function renderCart(){
+const items=cartItems(),total=items.reduce((a,x)=>a+x.price*x.qty,0);
+$("cartList").innerHTML=items.map(x=>`
+<div class="item"><div><b>${x.name}</b><div class="small">${rp(x.price)}</div></div>
+<input class="qty" type="number" value="${x.qty}" onchange="setQty('${x.id}',this.value)">
+<b>${rp(x.price*x.qty)}</b></div>`).join("")||'<p class="small">Masih kosong</p>';
+$("cartTotal").textContent=rp(total);
+const paid=Number($("paid").value)||0;
+$("change").textContent=rp(Math.max(0,paid-total));
+}
+$("paid").addEventListener("input",renderCart);
+async function checkout(){
+const items=cartItems();if(!items.length)return;
+const total=items.reduce((a,x)=>a+x.price*x.qty,0);
+const profit=items.reduce((a,x)=>a+(x.price-x.cost)*x.qty,0);
+const paid=Number($("paid").value)||0;
+if(paid<total)return $("kasirMsg").textContent="Uang dibayar kurang.";
+const batch=db.batch();
+items.forEach(x=>batch.update(userRef().collection("products").doc(x.id),{stock:x.stock-x.qty}));
+batch.set(userRef().collection("transactions").doc(),{
+items:items.map(x=>({name:x.name,barcode:x.barcode,qty:x.qty,price:x.price,cost:x.cost})),
+total,profit,paid,change:paid-total,createdAt:Date.now()});
+await batch.commit();
+cart={};$("paid").value="";renderCart();
+$("kasirMsg").textContent="Berhasil. Kembalian "+rp(paid-total);
+}
+function renderProduk(){
+const list=filtered($("searchProduk").value);
+$("produkList").innerHTML=list.map(p=>`
+<div class="item"><div><b>${p.name}</b>
+<div class="small">${p.barcode} • modal ${rp(p.cost)} • jual ${rp(p.price)} • stok ${p.stock}</div></div>
+<div class="row" style="flex:0"><button class="btn2" onclick="editProduct('${p.id}')">Edit</button>
+<button class="danger" onclick="delProduct('${p.id}')">Hapus</button></div></div>`).join("")||'<p class="small">Belum ada produk.</p>';
+}
+async function saveProduct(){
+const data={barcode:$("pBarcode").value.trim(),name:$("pName").value.trim(),
+cost:Number($("pCost").value)||0,price:Number($("pPrice").value)||0,stock:Number($("pStock").value)||0};
+if(!data.name||!data.price)return alert("Nama dan harga jual wajib diisi");
+if(editId)await userRef().collection("products").doc(editId).update(data);
+else await userRef().collection("products").add(data);
+resetForm();
+}
+function editProduct(id){
+const p=products.find(x=>x.id===id);editId=id;
+$("pBarcode").value=p.barcode;$("pName").value=p.name;$("pCost").value=p.cost;
+$("pPrice").value=p.price;$("pStock").value=p.stock;
+$("formTitle").textContent="Edit Produk";$("cancelEdit").classList.remove("hide");
+window.scrollTo(0,0);
+}
+async function delProduct(id){if(confirm("Hapus produk ini?"))await userRef().collection("products").doc(id).delete();}
+function resetForm(){editId=null;["pBarcode","pName","pCost","pPrice","pStock"].forEach(i=>$(i).value="");
+$("formTitle").textContent="Tambah Produk";$("cancelEdit").classList.add("hide");}
+function renderLaporan(){
+const start=new Date();start.setHours(0,0,0,0);
+const today=transactions.filter(t=>t.createdAt>=start.getTime());
+$("repOmzet").textContent=rp(today.reduce((a,t)=>a+t.total,0));
+$("repProfit").textContent=rp(today.reduce((a,t)=>a+t.profit,0));
+$("repCount").textContent=today.length+" transaksi hari ini";
+$("trxList").innerHTML=transactions.slice(0,20).map(t=>`
+<div class="item"><div>${t.items.map(i=>i.name+" x"+i.qty).join(", ")}
+<div class="small">${new Date(t.createdAt).toLocaleString("id-ID")}</div></div><b>${rp(t.total)}</b></div>`).join("")
+||'<p class="small">Belum ada transaksi.</p>';
+}
+async function saveStore(){
+await userRef().collection("profile").doc("main").update({storeName:$("editStore").value.trim()});
+alert("Nama toko disimpan");
+}
+async function startScan(mode){
+scanMode=mode;$("reader").classList.remove("hide");
+if(scanner){try{await scanner.stop();}catch(e){}}
+scanner=new Html5Qrcode("reader");
+try{
+await scanner.start({facingMode:"environment"},{fps:10,qrbox:250},async code=>{
+try{await scanner.stop();}catch(e){}
+$("reader").classList.add("hide");
+if(scanMode==="produk"){$("pBarcode").value=code;return;}
+const p=products.find(x=>String(x.barcode)===String(code));
+if(p)addCart(p.id);else alert("Barcode "+code+" belum terdaftar. Tambah dulu di menu Produk.");
+});
+}catch(e){alert("Kamera gagal dibuka. Izinkan kamera dan buka lewat link https.");}
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ScanKasir</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f3f4f6;color:#111827}
+header{background:#16a34a;color:#fff;padding:14px 16px;font-weight:800;font-size:20px;position:sticky;top:0;z-index:5}
+main{padding:14px;padding-bottom:90px;max-width:640px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
 input{width:100%;padding:12px;margin:6px 0;border:1px solid #d1d5db;border-radius:10px;font-size:16px}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
 .btn{background:#16a34a;color:#fff;width:100%}
@@ -28,10 +315,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-t
 nav button{flex:1;background:none;border-radius:0;padding:14px 4px}
 nav button.on{color:#16a34a}
 .hide{display:none}
-#reader{width:100%;border-radius:12px;overflow:hidden;margin:8px 0}
+#reader{width:100%;border-radius:12px;overflow:hidden}
 .qty{width:64px!important;text-align:center}
-#profilePhoto{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:block;margin:auto}
-hr{border:0;border-top:1px solid #eee;margin:16px 0}
 </style>
 </head>
 <body>
@@ -49,7 +334,7 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
 <div id="appPage" class="hide">
 <section id="page-kasir">
 <div class="card">
-<button class="btn" id="scanKasirBtn" onclick="startScan('kasir')">📷 Scan Barcode</button>
+<button class="btn" onclick="startScan('kasir')">📷 Scan Barcode</button>
 <div id="reader" class="hide"></div>
 <input id="searchKasir" placeholder="Cari nama / barcode produk" oninput="renderKasir()">
 <div id="kasirList"></div>
@@ -66,17 +351,17 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
 </section>
 <section id="page-produk" class="hide">
 <div class="card">
-<h3>Tambah / Edit Produk</h3>
-<input id="pName" placeholder="Nama produk">
+<h3 id="formTitle">Tambah Produk</h3>
 <input id="pBarcode" placeholder="Barcode">
 <button class="btn2" style="width:100%" onclick="startScan('produk')">📷 Scan Barcode Produk</button>
+<input id="pName" placeholder="Nama produk">
 <div class="row">
+<input id="pCost" type="number" placeholder="Harga modal">
 <input id="pPrice" type="number" placeholder="Harga jual">
-<input id="pStock" type="number" placeholder="Stok">
 </div>
+<input id="pStock" type="number" placeholder="Stok">
 <button class="btn" onclick="saveProduct()">Simpan Produk</button>
-<button class="btn2 hide" id="cancelEdit" style="width:100%;margin-top:8px" onclick="resetProductForm()">Batal Edit</button>
-<p class="small" id="produkMsg"></p>
+<button class="btn2 hide" id="cancelEdit" style="width:100%;margin-top:8px" onclick="resetForm()">Batal Edit</button>
 </div>
 <div class="card">
 <input id="searchProduk" placeholder="Cari produk" oninput="renderProduk()">
@@ -86,78 +371,46 @@ hr{border:0;border-top:1px solid #eee;margin:16px 0}
 <section id="page-laporan" class="hide">
 <div class="card">
 <h3>Laporan Hari Ini</h3>
-<p class="small">Total penjualan</p>
-<div class="big" id="todayTotal">Rp0</div>
-<p class="small" id="todayCount">0 transaksi</p>
+<p class="small">Omzet</p><div class="big" id="repOmzet">Rp0</div>
+<p class="small">Laba kotor</p><div class="big" id="repProfit">Rp0</div>
+<p class="small" id="repCount">0 transaksi</p>
 </div>
-<div class="card"><h3>Transaksi Terakhir</h3><div id="salesList"></div></div>
+<div class="card"><h3>Transaksi Terakhir</h3><div id="trxList"></div></div>
 </section>
-<section id="page-profil" class="hide">
+<section id="page-akun" class="hide">
 <div class="card">
-<h3 style="text-align:center">Profil Toko</h3>
-<img id="profilePhoto" alt="Foto profil">
-<p class="small" style="text-align:center" id="profileUsername"></p>
-<input id="photoInput" type="file" accept="image/*" class="hide" onchange="uploadPhoto(event)">
-<button class="btn2" style="width:100%" onclick="document.getElementById('photoInput').click()">🖼️ Ganti Foto dari Galeri</button>
-<p class="small">Atau pakai avatar warna:</p>
-<div class="row">
-<button style="background:#16a34a;color:#fff" onclick="setAvatar('#16a34a')">A</button>
-<button style="background:#2563eb;color:#fff" onclick="setAvatar('#2563eb')">A</button>
-<button style="background:#dc2626;color:#fff" onclick="setAvatar('#dc2626')">A</button>
-<button style="background:#9333ea;color:#fff" onclick="setAvatar('#9333ea')">A</button>
-<button style="background:#ea580c;color:#fff" onclick="setAvatar('#ea580c')">A</button>
-</div>
-<hr>
-<input id="ownerName" placeholder="Nama pemilik">
-<input id="profileStoreName" placeholder="Nama toko">
-<input id="storeAddress" placeholder="Alamat toko">
-<input id="storePhone" placeholder="No. HP / WhatsApp toko">
-<button class="btn" onclick="saveProfile()">Simpan Profil</button>
-<p class="small" id="profileMsg"></p>
+<h3>Akun Toko</h3>
+<p class="small" id="accountInfo"></p>
+<input id="editStore" placeholder="Nama toko">
+<button class="btn" onclick="saveStore()">Simpan Nama Toko</button>
 </div>
 <div class="card">
-<h3>Keamanan Akun</h3>
-<p class="small">Kode pemulihan (simpan baik-baik):</p>
-<b id="recoveryCodeText">-</b>
-<button class="btn2" style="width:100%;margin:8px 0" onclick="makeRecovery()">Buat Kode Pemulihan Baru</button>
-<hr>
-<input id="newUsername" placeholder="Username baru">
-<button class="btn2" style="width:100%" onclick="changeUsername()">Ubah Username</button>
-<hr>
-<input id="oldPassword" type="password" placeholder="Password lama">
-<input id="newPassword" type="password" placeholder="Password baru minimal 6 karakter">
-<button class="btn2" style="width:100%" onclick="changePassword()">Ganti Password</button>
-<p class="small" id="securityMsg"></p>
-</div>
-<div class="card">
-<button class="danger" style="width:100%" onclick="logout()">Keluar</button>
+<button class="danger" style="width:100%" onclick="auth.signOut()">Logout</button>
 </div>
 </section>
 </div>
 </main>
 <nav id="bottomNav" class="hide">
-<button class="on" onclick="showPage('kasir',this)">Kasir</button>
-<button onclick="showPage('produk',this)">Produk</button>
-<button onclick="showPage('laporan',this)">Laporan</button>
-<button onclick="showPage('profil',this)">Profil</button>
+<button data-p="kasir" class="on" onclick="showPage('kasir')">🧾<br>Kasir</button>
+<button data-p="produk" onclick="showPage('produk')">📦<br>Produk</button>
+<button data-p="laporan" onclick="showPage('laporan')">📊<br>Laporan</button>
+<button data-p="akun" onclick="showPage('akun')">👤<br>Akun</button>
 </nav>
 <script>
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBUDzKjaIGuZc1sCiFA9K2jZ6C7H7szidU",
-  authDomain: "scankasir-cfaf1.firebaseapp.com",
-  projectId: "scankasir-cfaf1",
-  storageBucket: "scankasir-cfaf1.firebasestorage.app",
-  messagingSenderId: "856524374004",
-  appId: "1:856524374004:web:b5ad58307f8d72367bc3a1"
-};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.firestore();
-let user=null,store=null,products=[],sales=[],cart=[],editId=null,scanner=null,scanMode="kasir",isRegister=false;
+firebase.initializeApp({
+apiKey:"AIzaSyBUDzKjaIGuZc1sCiFA9K2jZ6C7H7szidU",
+authDomain:"scankasir-cfaf1.firebaseapp.com",
+projectId:"scankasir-cfaf1",
+storageBucket:"scankasir-cfaf1.firebasestorage.app",
+messagingSenderId:"856524374004",
+appId:"1:856524374004:web:b5ad58307f8d72367bc3a1"
+});
+const auth=firebase.auth(),db=firebase.firestore();
+let user=null,products=[],transactions=[],cart={},isRegister=false,editId=null,scanner=null,scanMode="kasir";
 const $=id=>document.getElementById(id);
 const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const emailOf=u=>u.trim().toLowerCase()+"@scankasir.app";
+const userRef=()=>db.collection("users").doc(user.uid);
 function toggleAuth(){
 isRegister=!isRegister;
 $("storeName").classList.toggle("hide",!isRegister);
@@ -166,195 +419,357 @@ $("toggleBtn").textContent=isRegister?"Sudah punya akun? Login":"Belum punya aku
 }
 async function doAuth(){
 const u=$("username").value.trim().toLowerCase(),p=$("password").value;
-if(!/^[a-z0-9_]+$/.test(u)){$("authMsg").textContent="Username huruf kecil/angka/underscore, tanpa spasi.";return;}
-if(p.length<6){$("authMsg").textContent="Password minimal 6 karakter.";return;}
-$("authMsg").textContent="Memproses...";
+if(!/^[a-z0-9._]{3,20}$/.test(u))return $("authMsg").textContent="Username 3-20 karakter: huruf kecil, angka, titik, garis bawah.";
+if(p.length<6)return $("authMsg").textContent="Password minimal 6 karakter.";
+$("authMsg").textContent="Tunggu...";
 try{
 if(isRegister){
+const name=$("storeName").value.trim();
+if(!name)return $("authMsg").textContent="Isi nama toko dulu.";
+const taken=await db.collection("usernames").doc(u).get();
+if(taken.exists)return $("authMsg").textContent="Username sudah dipakai, coba lain.";
 const cred=await auth.createUserWithEmailAndPassword(emailOf(u),p);
-await db.collection("stores").doc(cred.user.uid).set({
-username:u,storeName:$("storeName").value.trim()||"Toko Saya",
-ownerName:"",address:"",phone:"",photo:"",recoveryCode:"",
-createdAt:firebase.firestore.FieldValue.serverTimestamp()
-});
+await db.collection("usernames").doc(u).set({uid:cred.user.uid,createdAt:Date.now()});
+await db.collection("users").doc(cred.user.uid).collection("profile").doc("main").set({username:u,storeName:name,createdAt:Date.now()});
 }else{
 await auth.signInWithEmailAndPassword(emailOf(u),p);
 }
 }catch(e){
-$("authMsg").textContent=e.code==="auth/email-already-in-use"?"Username sudah dipakai.":
-e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"?"Username/password salah.":
+$("authMsg").textContent=
+e.code==="auth/wrong-password"||e.code==="auth/invalid-credential"?"Username atau password salah.":
+e.code==="auth/user-not-found"?"Akun tidak ditemukan, daftar dulu.":
+e.code==="auth/email-already-in-use"?"Username sudah dipakai.":
 "Gagal: "+e.message;
 }
 }
-auth.onAuthStateChanged(async u=>{
+auth.onAuthStateChanged(u=>{
 user=u;
 $("authPage").classList.toggle("hide",!!u);
 $("appPage").classList.toggle("hide",!u);
 $("bottomNav").classList.toggle("hide",!u);
 if(!u)return;
-db.collection("stores").doc(u.uid).onSnapshot(doc=>{
-store=doc.data()||{};
-$("storeTitle").textContent=store.storeName||"ScanKasir";
-fillProfile();
+userRef().collection("profile").doc("main").onSnapshot(d=>{
+if(d.exists){$("storeTitle").textContent=d.data().storeName;$("editStore").value=d.data().storeName;
+$("accountInfo").textContent="Username: "+d.data().username;}
 });
-db.collection("stores").doc(u.uid).collection("products").onSnapshot(s=>{
-products=s.docs.map(d=>({id:d.id,...d.data()}));
-renderKasir();renderProduk();
+userRef().collection("products").orderBy("name").onSnapshot(s=>{
+products=s.docs.map(d=>({id:d.id,...d.data()}));renderKasir();renderProduk();
 });
-db.collection("stores").doc(u.uid).collection("sales").orderBy("createdAt","desc").limit(50).onSnapshot(s=>{
-sales=s.docs.map(d=>({id:d.id,...d.data()}));
-renderLaporan();
+userRef().collection("transactions").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{
+transactions=s.docs.map(d=>({id:d.id,...d.data()}));renderLaporan();
 });
 });
-function showPage(name,btn){
-["kasir","produk","laporan","profil"].forEach(p=>$("page-"+p).classList.toggle("hide",p!==name));
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
-btn.classList.add("on");
+function showPage(p){
+["kasir","produk","laporan","akun"].forEach(x=>$("page-"+x).classList.toggle("hide",x!==p));
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
 }
+function filtered(q){q=q.toLowerCase();return products.filter(p=>p.name.toLowerCase().includes(q)||String(p.barcode).includes(q));}
 function renderKasir(){
-const q=($("searchKasir").value||"").toLowerCase();
-const list=products.filter(p=>p.name.toLowerCase().includes(q)||String(p.barcode||"").includes(q));
-$("kasirList").innerHTML=list.length?list.map(p=>`
-<div class="item"><div><b>${p.name}</b><div class="small">${rp(p.price)} • Stok ${p.stock}</div></div>
-<button class="btn2" onclick="addCart('${p.id}')">+ Keranjang</button></div>`).join(""):'<p class="small">Produk tidak ditemukan</p>';
+const list=filtered($("searchKasir").value);
+$("kasirList").innerHTML=list.map(p=>`
+<div class="item"><div><b>${p.name}</b><div class="small">${rp(p.price)} • stok ${p.stock}</div></div>
+<button class="btn2" onclick="addCart('${p.id}')">+ Keranjang</button></div>`).join("")||'<p class="small">Produk belum ada, tambah di menu Produk.</p>';
+renderCart();
 }
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
-const c=cart.find(x=>x.id===id);
-if(c)c.qty++;else cart.push({id,name:p.name,price:p.price,qty:1});
-renderCart();
+if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
+cart[id]=(cart[id]||0)+1;renderCart();
 }
-function setQty(id,qty){
-const c=cart.find(x=>x.id===id);if(!c)return;
-c.qty=Number(qty);
-if(c.qty<=0)cart=cart.filter(x=>x.id!==id);
-renderCart();
+function setQty(id,v){
+const p=products.find(x=>x.id===id);
+v=Math.max(0,Math.min(Number(v)||0,p.stock));
+if(v===0)delete cart[id];else cart[id]=v;renderCart();
 }
+function cartItems(){return Object.entries(cart).map(([id,qty])=>({...products.find(p=>p.id===id),qty})).filter(x=>x.id);}
 function renderCart(){
-$("cartList").innerHTML=cart.length?cart.map(c=>`
-<div class="item"><div><b>${c.name}</b><div class="small">${rp(c.price)}</div></div>
-<input class="qty" type="number" value="${c.qty}" onchange="setQty('${c.id}',this.value)">
-<b>${rp(c.price*c.qty)}</b></div>`).join(""):'<p class="small">Masih kosong</p>';
-const total=cart.reduce((a,c)=>a+c.price*c.qty,0);
+const items=cartItems(),total=items.reduce((a,x)=>a+x.price*x.qty,0);
+$("cartList").innerHTML=items.map(x=>`
+<div class="item"><div><b>${x.name}</b><div class="small">${rp(x.price)}</div></div>
+<input class="qty" type="number" value="${x.qty}" onchange="setQty('${x.id}',this.value)">
+<b>${rp(x.price*x.qty)}</b></div>`).join("")||'<p class="small">Masih kosong</p>';
 $("cartTotal").textContent=rp(total);
-$("change").textContent=rp(Math.max(0,(Number($("paid").value)||0)-total));
+const paid=Number($("paid").value)||0;
+$("change").textContent=rp(Math.max(0,paid-total));
 }
 $("paid").addEventListener("input",renderCart);
 async function checkout(){
-if(!cart.length){$("kasirMsg").textContent="Keranjang masih kosong.";return;}
-const total=cart.reduce((a,c)=>a+c.price*c.qty,0);
+const items=cartItems();if(!items.length)return;
+const total=items.reduce((a,x)=>a+x.price*x.qty,0);
+const profit=items.reduce((a,x)=>a+(x.price-x.cost)*x.qty,0);
 const paid=Number($("paid").value)||0;
-if(paid<total){$("kasirMsg").textContent="Uang dibayar kurang.";return;}
-try{
+if(paid<total)return $("kasirMsg").textContent="Uang dibayar kurang.";
 const batch=db.batch();
-const saleRef=db.collection("stores").doc(user.uid).collection("sales").doc();
-batch.set(saleRef,{items:cart,total,paid,change:paid-total,
-createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-cart.forEach(c=>{
-const ref=db.collection("stores").doc(user.uid).collection("products").doc(c.id);
-batch.update(ref,{stock:firebase.firestore.FieldValue.increment(-c.qty)});
-});
+items.forEach(x=>batch.update(userRef().collection("products").doc(x.id),{stock:x.stock-x.qty}));
+batch.set(userRef().collection("transactions").doc(),{
+items:items.map(x=>({name:x.name,barcode:x.barcode,qty:x.qty,price:x.price,cost:x.cost})),
+total,profit,paid,change:paid-total,createdAt:Date.now()});
 await batch.commit();
-cart=[];$("paid").value="";renderCart();
-$("kasirMsg").textContent="✅ Transaksi tersimpan.";
-}catch(e){$("kasirMsg").textContent="Gagal: "+e.message;}
+cart={};$("paid").value="";renderCart();
+$("kasirMsg").textContent="Berhasil. Kembalian "+rp(paid-total);
 }
 function renderProduk(){
-const q=($("searchProduk").value||"").toLowerCase();
-const list=products.filter(p=>p.name.toLowerCase().includes(q)||String(p.barcode||"").includes(q));
-$("produkList").innerHTML=list.length?list.map(p=>`
-<div class="item"><div><b>${p.name}</b><div class="small">${p.barcode||"-"} • ${rp(p.price)} • Stok ${p.stock}</div></div>
-<div class="row"><button class="btn2" onclick="editProduct('${p.id}')">Edit</button>
-<button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></div></div>`).join(""):'<p class="small">Belum ada produk</p>';
+const list=filtered($("searchProduk").value);
+$("produkList").innerHTML=list.map(p=>`
+<div class="item"><div><b>${p.name}</b>
+<div class="small">${p.barcode} • modal ${rp(p.cost)} • jual ${rp(p.price)} • stok ${p.stock}</div></div>
+<div class="row" style="flex:0"><button class="btn2" onclick="editProduct('${p.id}')">Edit</button>
+<button class="danger" onclick="delProduct('${p.id}')">Hapus</button></div></div>`).join("")||'<p class="small">Belum ada produk.</p>';
 }
 async function saveProduct(){
-const data={name:$("pName").value.trim(),barcode:$("pBarcode").value.trim(),
-price:Number($("pPrice").value)||0,stock:Number($("pStock").value)||0};
-if(!data.name){$("produkMsg").textContent="Nama produk wajib diisi.";return;}
-try{
-const col=db.collection("stores").doc(user.uid).collection("products");
-if(editId)await col.doc(editId).update(data);else await col.add(data);
-resetProductForm();
-$("produkMsg").textContent="✅ Produk tersimpan.";
-}catch(e){$("produkMsg").textContent="Gagal: "+e.message;}
+const data={barcode:$("pBarcode").value.trim(),name:$("pName").value.trim(),
+cost:Number($("pCost").value)||0,price:Number($("pPrice").value)||0,stock:Number($("pStock").value)||0};
+if(!data.name||!data.price)return alert("Nama dan harga jual wajib diisi");
+if(editId)await userRef().collection("products").doc(editId).update(data);
+else await userRef().collection("products").add(data);
+resetForm();
 }
 function editProduct(id){
-const p=products.find(x=>x.id===id);if(!p)return;
-editId=id;$("pName").value=p.name;$("pBarcode").value=p.barcode||"";
+const p=products.find(x=>x.id===id);editId=id;
+$("pBarcode").value=p.barcode;$("pName").value=p.name;$("pCost").value=p.cost;
 $("pPrice").value=p.price;$("pStock").value=p.stock;
-$("cancelEdit").classList.remove("hide");
+$("formTitle").textContent="Edit Produk";$("cancelEdit").classList.remove("hide");
 window.scrollTo(0,0);
 }
-function resetProductForm(){
-editId=null;["pName","pBarcode","pPrice","pStock"].forEach(i=>$(i).value="");
-$("cancelEdit").classList.add("hide");
+async function delProduct(id){if(confirm("Hapus produk ini?"))await userRef().collection("products").doc(id).delete();}
+function resetForm(){editId=null;["pBarcode","pName","pCost","pPrice","pStock"].forEach(i=>$(i).value="");
+$("formTitle").textContent="Tambah Produk";$("cancelEdit").classList.add("hide");}
+function renderLaporan(){
+const start=new Date();start.setHours(0,0,0,0);
+const today=transactions.filter(t=>t.createdAt>=start.getTime());
+$("repOmzet").textContent=rp(today.reduce((a,t)=>a+t.total,0));
+$("repProfit").textContent=rp(today.reduce((a,t)=>a+t.profit,0));
+$("repCount").textContent=today.length+" transaksi hari ini";
+$("trxList").innerHTML=transactions.slice(0,20).map(t=>`
+<div class="item"><div>${t.items.map(i=>i.name+" x"+i.qty).join(", ")}
+<div class="small">${new Date(t.createdAt).toLocaleString("id-ID")}</div></div><b>${rp(t.total)}</b></div>`).join("")
+||'<p class="small">Belum ada transaksi.</p>';
 }
-async function deleteProduct(id){
-if(!confirm("Hapus produk ini?"))return;
-await db.collection("stores").doc(user.uid).collection("products").doc(id).delete();
+async function saveStore(){
+await userRef().collection("profile").doc("main").update({storeName:$("editStore").value.trim()});
+alert("Nama toko disimpan");
 }
-  function renderLaporan(){
-const today=new Date().toDateString();
-const todays=sales.filter(s=>s.createdAt&&s.createdAt.toDate().toDateString()===today);
-$("todayTotal").textContent=rp(todays.reduce((a,s)=>a+(s.total||0),0));
-$("todayCount").textContent=todays.length+" transaksi";
-$("salesList").innerHTML=sales.length?sales.map(s=>`
-<div class="item"><div><b>${rp(s.total)}</b><div class="small">${(s.items||[]).map(i=>i.name+" x"+i.qty).join(", ")}</div></div>
-<div class="small">${s.createdAt?s.createdAt.toDate().toLocaleString("id-ID"):""}</div></div>`).join(""):'<p class="small">Belum ada transaksi</p>';
-}
-function fillProfile(){
-if(!store)return;
-$("profileUsername").textContent="@"+(store.username||"");
-$("ownerName").value=store.ownerName||"";
-$("profileStoreName").value=store.storeName||"";
-$("storeAddress").value=store.address||"";
-$("storePhone").value=store.phone||"";
-$("recoveryCodeText").textContent=store.recoveryCode||"Belum dibuat";
-if(store.photo)$("profilePhoto").src=store.photo;
-}
-async function saveProfile(){
+async function startScan(mode){
+scanMode=mode;$("reader").classList.remove("hide");
+if(scanner){try{await scanner.stop();}catch(e){}}
+scanner=new Html5Qrcode("reader");
 try{
-await db.collection("stores").doc(user.uid).update({
-ownerName:$("ownerName").value.trim(),
-storeName:$("profileStoreName").value.trim()||"Toko Saya",
-address:$("storeAddress").value.trim(),
-phone:$("storePhone").value.trim()
+await scanner.start({facingMode:"environment"},{fps:10,qrbox:250},async code=>{
+try{await scanner.stop();}catch(e){}
+$("reader").classList.add("hide");
+if(scanMode==="produk"){$("pBarcode").value=code;return;}
+const p=products.find(x=>String(x.barcode)===String(code));
+if(p)addCart(p.id);else alert("Barcode "+code+" belum terdaftar. Tambah dulu di menu Produk.");
 });
-$("profileMsg").textContent="✅ Profil tersimpan.";
-}catch(e){$("profileMsg").textContent="Gagal: "+e.message;}
-}
-function savePhoto(dataUrl){
-return db.collection("stores").doc(user.uid).update({photo:dataUrl});
-}
-function uploadPhoto(event){
-const file=event.target.files[0];if(!file)return;
-const img=new Image();
-img.onload=async()=>{
-const canvas=document.createElement("canvas");
-canvas.width=canvas.height=300;
-const ctx=canvas.getContext("2d");
-const s=Math.min(img.width,img.height);
-ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300
-const file=input.files[0]; if(!file) return;
-const reader=new FileReader();
-reader.onload=async e=>{
-  try{ await db.collection('produk').doc(id).update({foto:e.target.result}); toast('Foto tersimpan'); }
-  catch(err){ toast(err.message); }
-};
-reader.readAsDataURL(file);
-}
-function renderProduk(){
-  const el=document.getElementById('listProduk');
-  if(!produk.length){ el.innerHTML='<p style="color:#888">Belum ada produk.</p>'; return; }
-  el.innerHTML=produk.map(p=>`
-  <div class="item">
-    ${p.foto?`<img src="${p.foto}">`:'<div style="width:52px;height:52px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>'}
-    <div style="flex:1"><b>${esc(p.nama)}</b><br><small>${fmt(p.harga)} • Stok ${p.stok||0}</small></div>
-    <button class="small" onclick="ubahStok('${p.id}',1)">+Stok</button>
-    <label class="small" style="background:#eee;padding:8px 10px;border-radius:8px;cursor:pointer">Foto<input type="file" accept="image/*" hidden onchange="uploadPhoto(this,'${p.id}')"></label>
-    <button class="small danger" onclick="hapusProduk('${p.id}')">Hapus</button>
-  </div>`).join('');
+}catch(e){alert("Kamera gagal dibuka. Izinkan kamera di pengaturan aplikasi.");}
 }
 </script>
 </body>
 </html>
+<script>
+(function(){
+const akun=document.getElementById("page-akun");
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML=`
+<h3>Profil Lengkap</h3>
+<img id="profilePhoto" style="width:96px;height:96px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:block;margin:auto">
+<input id="photoInput" type="file" accept="image/*">
+<button class="btn2" style="width:100%" onclick="uploadPhoto()">Simpan Foto Profil</button>
+<hr>
+<h3>Ganti Sandi</h3>
+<input id="oldPass" type="password" placeholder="Sandi lama">
+<input id="newPass" type="password" placeholder="Sandi baru minimal 6 karakter">
+<button class="btn" onclick="changePassword()">Ganti Sandi</button>
+<hr>
+<h3>Ubah Username</h3>
+<input id="newUsername" placeholder="Username baru (huruf kecil)">
+<input id="passForUsername" type="password" placeholder="Sandi saat ini">
+<button class="btn" onclick="changeUsername()">Ubah Username</button>
+<p class="small">Username lama tetap terkunci, tidak bisa dipakai orang lain.</p>
+<hr>
+<h3>Kode Pemulihan</h3>
+<p class="small" id="recoveryStatus">Belum dibuat</p>
+<button class="btn" onclick="makeRecovery()">Buat Kode Pemulihan Baru</button>
+<p class="small">Kode hanya ditampilkan sekali. Simpan di tempat aman, jangan screenshot lalu sebar.</p>
+<p class="small" id="profileMsg"></p>`;
+akun.appendChild(card);
+const msg=t=>document.getElementById("profileMsg").textContent=t;
+async function reauth(pass){
+const cred=firebase.auth.EmailAuthProvider.credential(user.email,pass);
+await user.reauthenticateWithCredential(cred);
+}
+window.uploadPhoto=function(){
+const file=document.getElementById("photoInput").files[0];
+if(!file)return msg("Pilih foto dulu.");
+const img=new Image();
+img.onload=async()=>{
+const c=document.createElement("canvas");
+const size=256;c.width=size;c.height=size;
+const ctx=c.getContext("2d");
+const s=Math.min(img.width,img.height);
+ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+const data=c.toDataURL("image/jpeg",0.7);
+await userRef().collection("profile").doc("main").update({photo:data});
+msg("Foto profil tersimpan.");
+};
+img.src=URL.createObjectURL(file);
+};
+window.changePassword=async function(){
+try{
+await reauth(document.getElementById("oldPass").value);
+const np=document.getElementById("newPass").value;
+if(np.length<6)return msg("Sandi baru minimal 6 karakter.");
+await user.updatePassword(np);
+msg("Sandi berhasil diganti.");
+}catch(e){msg("Gagal ganti sandi: sandi lama salah atau sesi habis, coba logout lalu login lagi.");}
+};
+window.changeUsername=async function(){
+const nu=document.getElementById("newUsername").value.trim().toLowerCase();
+if(!/^[a-z0-9._]{3,20}$/.test(nu))return msg("Username tidak valid.");
+try{
+const taken=await db.collection("usernames").doc(nu).get();
+if(taken.exists)return msg("Username sudah dipakai.");
+await reauth(document.getElementById("passForUsername").value);
+await user.updateEmail(nu+"@scankasir.app");
+await db.collection("usernames").doc(nu).set({uid:user.uid,createdAt:Date.now()});
+await userRef().collection("profile").doc("main").update({username:nu});
+msg("Username berhasil diubah jadi "+nu);
+}catch(e){msg("Gagal ubah username: "+e.message);}
+};
+async function sha256(text){
+const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+window.makeRecovery=async function(){
+const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let code="";
+for(let i=0;i<16;i++){if(i&&i%4===0)code+="-";code+=chars[Math.floor(Math.random()*chars.length)];}
+const hash=await sha256(code.replaceAll("-",""));
+await userRef().collection("profile").doc("main").update({recoveryHash:hash,recoveryCreatedAt:Date.now()});
+alert("KODE PEMULIHAN KAMU:\n\n"+code+"\n\nCatat sekarang, kode ini tidak ditampilkan lagi.");
+msg("Kode pemulihan baru sudah dibuat.");
+};
+auth.onAuthStateChanged(u=>{
+if(!u)return;
+userRef().collection("profile").doc("main").onSnapshot(d=>{
+if(!d.exists)return;
+const data=d.data();
+if(data.photo)document.getElementById("profilePhoto").src=data.photo;
+document.getElementById("recoveryStatus").textContent=data.recoveryHash?"Kode pemulihan sudah aktif. Buat baru akan mengganti yang lama.":"Belum dibuat";
+});
+});
+})();
+ </script>
+ <script>
+(function(){
+const akun=document.getElementById("page-akun");
+const box=document.createElement("div");
+box.className="card";
+box.style.textAlign="center";
+box.innerHTML=`
+<h3>Foto Profil</h3>
+<img id="fotoProfilKu" style="width:110px;height:110px;border-radius:50%;object-fit:cover;background:#e5e7eb">
+<input id="pilihFotoKu" type="file" accept="image/*">
+<button class="btn" onclick="simpanFotoKu()">Simpan Foto Profil</button>
+<p class="small" id="fotoMsgKu"></p>`;
+akun.prepend(box);
+const msg=t=>document.getElementById("fotoMsgKu").textContent=t;
+document.getElementById("pilihFotoKu").addEventListener("change",e=>{
+const f=e.target.files[0];
+if(f)document.getElementById("fotoProfilKu").src=URL.createObjectURL(f);
+});
+window.simpanFotoKu=function(){
+const f=document.getElementById("pilihFotoKu").files[0];
+if(!f)return msg("Pilih fotonya dulu bos.");
+msg("Menyimpan...");
+const img=new Image();
+img.onload=async()=>{
+try{
+const c=document.createElement("canvas");
+c.width=256;c.height=256;
+const s=Math.min(img.width,img.height);
+c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+const data=c.toDataURL("image/jpeg",0.7);
+await userRef().collection("profile").doc("main").update({photo:data});
+document.getElementById("fotoProfilKu").src=data;
+msg("Foto profil tersimpan ✅");
+}catch(e){msg("Gagal simpan: "+e.message);}
+};
+img.src=URL.createObjectURL(f);
+};
+auth.onAuthStateChanged(u=>{
+if(!u)return;
+userRef().collection("profile").doc("main").onSnapshot(d=>{
+if(d.exists&&d.data().photo)
+document.getElementById("fotoProfilKu").src=d.data().photo;
+});
+});
+})();
+ </script>
+ <script>
+(function(){
+const akun=document.getElementById("page-akun");
+const box=document.createElement("div");
+box.className="card";
+box.style.textAlign="center";
+box.innerHTML=`
+<h3>Avatar Warna</h3>
+<p class="small">Pilih warna, inisial nama tokomu jadi foto profil.</p>
+<div id="warnaAvatar"></div>
+<p class="small" id="avatarMsg"></p>`;
+akun.prepend(box);
+const warna=["#16a34a","#2563eb","#dc2626","#9333ea","#ea580c","#0891b2","#db2777","#111827"];
+const wrap=document.getElementById("warnaAvatar");
+warna.forEach(w=>{
+const b=document.createElement("button");
+b.style.cssText="width:44px;height:44px;border-radius:50%;margin:4px;background:"+w;
+b.onclick=async()=>{
+const nama=document.getElementById("storeTitle").textContent.trim()||"S";
+const inisial=nama.slice(0,2).toUpperCase();
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${w}"/><text x="50%" y="54%" font-size="110" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">${inisial}</text></svg>`;
+const data="data:image/svg+xml;base64,"+btoa(svg);
+await userRef().collection("profile").doc("main").update({photo:data});
+const img=document.getElementById("fotoProfilKu");
+if(img)img.src=data;
+document.getElementById("avatarMsg").textContent="Avatar tersimpan ✅";
+};
+wrap.appendChild(b);
+});
+})();
+  </script>
+  <script>
+window.startScan=async function(mode){
+scanMode=mode;
+const reader=document.getElementById("reader");
+if(mode==="produk"){
+const btn=document.querySelector("#page-produk .btn2");
+btn.after(reader);
+}else{
+const btn=document.querySelector("#page-kasir .btn");
+btn.after(reader);
+}
+reader.classList.remove("hide");
+if(scanner){try{await scanner.stop();}catch(e){}}
+scanner=new Html5Qrcode("reader");
+try{
+await scanner.start(
+{facingMode:"environment"},
+{fps:10,qrbox:{width:280,height:180}},
+async code=>{
+try{await scanner.stop();}catch(e){}
+reader.classList.add("hide");
+if(scanMode==="produk"){
+document.getElementById("pBarcode").value=code;
+return;
+}
+const p=products.find(x=>String(x.barcode)===String(code));
+if(p)addCart(p.id);
+else alert("Barcode "+code+" belum terdaftar. Tambah dulu di menu Produk.");
+});
+}catch(e){
+alert("Kamera gagal dibuka: "+e);
+}
+};
+  </script>
+  
