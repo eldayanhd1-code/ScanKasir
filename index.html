@@ -1163,3 +1163,159 @@ el.after(s);
 }
 },700);
 </script>
+<div id="gachaFx" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85)">
+<div style="text-align:center;color:#fff">
+<div id="fxEmoji" style="font-size:90px">🎰</div>
+<div id="fxRarity" style="font-size:18px;font-weight:800;letter-spacing:3px"></div>
+<div id="fxNama" style="font-size:30px;font-weight:800;margin:10px 0"></div>
+<button id="fxTutup" style="display:none;background:#f59e0b;color:#fff;border:none;border-radius:14px;padding:14px 36px;font-size:17px;font-weight:800">AMBIL! 🎉</button>
+</div></div>
+<script>
+// --- tema anime baru ---
+[
+{id:"spyfamily",n:"Spy x Family 🕵️",c:"#0f766e",bg:"#f0fdfa",r:"RARE",rc:"#2563eb",w:10},
+{id:"naruto",n:"Naruto 🍥",c:"#ea580c",bg:"#fff7ed",r:"EPIC",rc:"#9333ea",w:5},
+{id:"demonslayer",n:"Demon Slayer ⚔️",c:"#065f46",bg:"#ecfdf5",r:"EPIC",rc:"#9333ea",w:5},
+{id:"dragonball",n:"Dragon Ball 🐉",c:"#d97706",bg:"#fffbeb",r:"EPIC",rc:"#9333ea",w:4},
+{id:"onepiece",n:"ONE PIECE 🏴‍☠️",c:"#b91c1c",bg:"#fef2f2",r:"LEGENDARY",rc:"#f59e0b",w:1}
+].forEach(t=>{if(!TEMA.find(x=>x.id===t.id))TEMA.push(t)});
+
+// --- cek pengembang ---
+function isDev(){
+const u=(localStorage.getItem("username")||localStorage.getItem("user")||"").toLowerCase();
+return u.includes("ahmadnurdiansyah")||document.body.innerText.toLowerCase().includes("ahmadnurdiansyah");
+}
+
+// --- reward login harian 50 koin ---
+(function(){
+const hariIni=new Date().toDateString();
+if(localStorage.getItem("loginTerakhir")!==hariIni){
+localStorage.setItem("loginTerakhir",hariIni);
+if(!isDev()){koin+=50;simpan();
+setTimeout(()=>alert("🎁 Reward login harian: +50 koin!\nTotal koin: "+koin),800);}
+}
+})();
+
+// --- tampilan koin: pengembang tak terbatas ---
+const gambarAsli=gambar;
+gambar=function(){gambarAsli();
+if(isDev())document.getElementById("koinInfo").textContent="🪙 Koin: ∞ (Pengembang 👑)";
+};
+
+// --- gacha baru: animasi + koin tak terbatas buat pengembang ---
+document.getElementById("gachaBtn2").onclick=()=>{
+const info=document.getElementById("gachaInfo");
+if(!isDev()&&koin<100){info.textContent="🪙 Koin habis bos! Besok login dapat 50 lagi";return}
+if(!isDev())koin-=100;
+const fx=document.getElementById("gachaFx"),em=document.getElementById("fxEmoji");
+document.getElementById("fxRarity").textContent="";
+document.getElementById("fxNama").textContent="Muter...";
+document.getElementById("fxTutup").style.display="none";
+fx.style.display="flex";
+const ikon=["🎰","🎁","✨","🌟","💎","👑"];let i=0;
+const putar=setInterval(()=>{em.textContent=ikon[i++%ikon.length];
+em.style.transform="scale("+(1+Math.random()*.4)+") rotate("+(Math.random()*30-15)+"deg)"},120);
+setTimeout(()=>{
+clearInterval(putar);em.style.transform="scale(1.3)";
+const pool=TEMA.filter(t=>t.w>0);let total=pool.reduce((a,t)=>a+t.w,0),acak=Math.random()*total,pilih=pool[0];
+for(const t of pool){acak-=t.w;if(acak<=0){pilih=t;break}}
+const dobel=milik.includes(pilih.id);
+if(dobel){if(!isDev())koin+=30}else milik.push(pilih.id);
+em.textContent=pilih.r==="LEGENDARY"?"👑":pilih.r==="EPIC"?"💎":pilih.r==="RARE"?"🌟":"🎁";
+const rEl=document.getElementById("fxRarity");
+rEl.textContent="★ "+pilih.r+" ★";rEl.style.color=pilih.rc;
+rEl.style.textShadow="0 0 24px "+pilih.rc;
+document.getElementById("fxNama").textContent=pilih.n+(dobel?" (dobel, +30 koin)":"");
+document.getElementById("fxTutup").style.display="inline-block";
+if(pilih.r==="LEGENDARY"||pilih.r==="EPIC"){
+for(let k=0;k<30;k++){const s=document.createElement("div");
+s.textContent=["🎉","✨","⭐","🏴‍☠️","👑"][k%5];
+s.style.cssText="position:fixed;top:-40px;z-index:10002;font-size:"+(20+Math.random()*24)+"px;left:"+(Math.random()*100)+"vw;transition:all 2.2s ease-in";
+document.body.appendChild(s);
+setTimeout(()=>{s.style.top="110vh";s.style.transform="rotate(540deg)"},50);
+setTimeout(()=>s.remove(),2400);}
+}
+simpan();gambar();
+},1600);
+};
+document.getElementById("fxTutup").onclick=()=>document.getElementById("gachaFx").style.display="none";
+gambar();
+</script>
+<script>
+document.getElementById("gachaBtn2").textContent="🎰 GACHA TEMA (5 koin)";
+document.getElementById("gachaBtn2").addEventListener("click",()=>{
+if(!isDev()&&koin>=5)koin+=95;
+},true);
+</script>
+<style>
+@keyframes packGoyang{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}
+@keyframes sobek{to{transform:translate(-130%,-60px) rotate(-28deg);opacity:0}}
+@keyframes kartuKeluar{from{transform:translateY(120px) scale(.8);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes flipKartu{from{transform:rotateY(90deg) scale(.9)}to{transform:rotateY(0) scale(1)}}
+@keyframes holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes bintangPop{from{transform:scale(0)}to{transform:scale(1.4)}}
+</style>
+<div id="packFx" style="position:fixed;inset:0;z-index:10003;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,#dbeafe,#f0fdf4)">
+<div style="text-align:center">
+<div id="packBox" style="width:230px;height:330px;margin:auto;position:relative;animation:packGoyang .5s infinite">
+<div id="packSobek" style="position:absolute;top:0;left:0;right:0;height:52px;background:linear-gradient(90deg,#f9a8d4,#93c5fd,#86efac,#fde68a);background-size:300% 300%;animation:holo 2s infinite;border-radius:16px 16px 0 0;border-bottom:3px dashed #fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.4)">✂️ ScanKasir Pocket</div>
+<div style="position:absolute;top:52px;left:0;right:0;bottom:0;background:linear-gradient(160deg,#ec4899,#8b5cf6,#06b6d4,#22c55e);background-size:300% 300%;animation:holo 3s infinite;border-radius:0 0 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff">
+<div style="font-size:64px">🎨</div>
+<div style="font-weight:800;font-size:20px;text-shadow:0 2px 6px rgba(0,0,0,.4)">THEME PACK</div>
+<div style="background:#111;border-radius:8px;padding:3px 12px;font-weight:800;margin-top:8px">MEGA SHINE ✨</div>
+</div></div>
+<div id="kartuBox" style="display:none;width:250px;margin:auto;position:relative">
+<div id="kartuNew" style="position:absolute;top:-14px;left:-10px;background:#ec4899;color:#fff;font-weight:800;border-radius:50px;padding:4px 14px;z-index:2;transform:rotate(-8deg)">NEW</div>
+<div id="kartuIsi" style="border-radius:18px;padding:18px;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.35);min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div id="kartuEmoji" style="font-size:80px">🎨</div>
+<div id="kartuRarity" style="font-weight:800;letter-spacing:3px;margin-top:10px"></div>
+<div id="kartuNama" style="font-size:26px;font-weight:800;margin:8px 0"></div>
+<div id="kartuInfo" style="font-size:14px;opacity:.9"></div>
+</div>
+<div id="kartuBintang" style="font-size:30px;margin-top:14px"></div>
+<button id="kartuTutup" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:14px 36px;font-size:17px;font-weight:800;margin-top:10px">AMBIL! 🎉</button>
+</div>
+<div id="packHint" style="margin-top:18px;color:#555;font-weight:700">Membuka pack...</div>
+</div></div>
+<script>
+document.getElementById("gachaBtn2").onclick=()=>{
+const info=document.getElementById("gachaInfo");
+if(!isDev()&&koin<100){info.textContent="🪙 Koin kurang bos! 1 spin 5 koin, login besok dapat 50";return}
+if(!isDev())koin-=100;
+const pool=TEMA.filter(t=>t.w>0);let total=pool.reduce((a,t)=>a+t.w,0),acak=Math.random()*total,pilih=pool[0];
+for(const t of pool){acak-=t.w;if(acak<=0){pilih=t;break}}
+const dobel=milik.includes(pilih.id);
+if(dobel){if(!isDev())koin+=2}else milik.push(pilih.id);
+const fx=document.getElementById("packFx");
+fx.style.background="linear-gradient(180deg,#dbeafe,#f0fdf4)";
+document.getElementById("packBox").style.display="block";
+document.getElementById("kartuBox").style.display="none";
+document.getElementById("packHint").style.display="block";
+const sobek=document.getElementById("packSobek");
+sobek.style.animation="holo 2s infinite";
+fx.style.display="flex";
+setTimeout(()=>{sobek.style.animation="sobek .7s forwards"},1100);
+setTimeout(()=>{
+document.getElementById("packBox").style.display="none";
+document.getElementById("packHint").style.display="none";
+const kb=document.getElementById("kartuBox");
+kb.style.display="block";kb.style.animation="kartuKeluar .5s";
+const isi=document.getElementById("kartuIsi");
+isi.style.background=pilih.r==="LEGENDARY"?"linear-gradient(160deg,#f59e0b,#ef4444,#8b5cf6,#06b6d4)":pilih.c;
+isi.style.backgroundSize="300% 300%";
+setTimeout(()=>isi.style.animation="flipKartu .6s"+(pilih.r==="LEGENDARY"||pilih.r==="EPIC"?",holo 2.5s infinite":""),350);
+if(pilih.r==="LEGENDARY")fx.style.background="linear-gradient(160deg,#fbcfe8,#fde68a,#a5f3fc,#ddd6fe)";
+else if(pilih.r==="EPIC")fx.style.background="linear-gradient(180deg,#ede9fe,#fdf2f8)";
+document.getElementById("kartuNew").style.display=dobel?"none":"block";
+document.getElementById("kartuEmoji").textContent=pilih.r==="LEGENDARY"?"👑":pilih.r==="EPIC"?"💎":pilih.r==="RARE"?"🌟":"🎨";
+document.getElementById("kartuRarity").textContent="★ "+pilih.r+" ★";
+document.getElementById("kartuNama").textContent=pilih.n;
+document.getElementById("kartuInfo").textContent=dobel?"Sudah punya, balik 2 koin 🪙":"Tema baru masuk koleksi!";
+const bintang=pilih.r==="LEGENDARY"?"⭐⭐":pilih.r==="EPIC"?"⭐":pilih.r==="RARE"?"◆◆":"◆";
+const bEl=document.getElementById("kartuBintang");
+bEl.textContent=bintang;bEl.style.animation="bintangPop .5s .9s both";
+simpan();gambar();
+},1900);
+};
+document.getElementById("kartuTutup").onclick=()=>document.getElementById("packFx").style.display="none";
+</script>
