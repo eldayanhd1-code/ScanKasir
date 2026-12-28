@@ -60,6 +60,8 @@ nav button.on{color:#16a34a}
 <input id="paid" type="number" placeholder="Uang dibayar">
 <div class="item"><span>Kembalian</span><b id="change">Rp0</b></div>
 <button class="btn" onclick="checkout()">Bayar &amp; Simpan</button>
+ <button class="btn2" style="width:100%;margin-top:8px" onclick="$('fotoAI').click()">📸 Kamera AI</button>
+<input id="fotoAI" type="file" accept="image/*" capture="environment" style="display:none" onchange="kameraAI2(event)">
 <p class="small" id="kasirMsg"></p>
 </div>
 </section>
@@ -214,6 +216,57 @@ $("previewFoto").src=window.fotoBaru;
 $("previewFoto").style.display="block";
 };
 img.src=URL.createObjectURL(file);
+ }
+ function muatGambar(src){
+return new Promise((ok,gagal)=>{
+const img=new Image();
+img.onload=()=>ok(img);
+img.onerror=gagal;
+img.src=src;
+});
+}
+function tandaFoto(img){
+const c=document.createElement("canvas");
+c.width=16;c.height=16;
+const x=c.getContext("2d");
+x.drawImage(img,0,0,16,16);
+return Array.from(x.getImageData(0,0,16,16).data);
+}
+async function kameraAI2(e){
+const file=e.target.files[0];
+if(!file)return;
+const punyaFoto=products.filter(p=>p.photo);
+if(!punyaFoto.length){
+alert("Belum ada produk yang punya foto contoh bos. Isi dulu fotonya di form produk.");
+e.target.value="";return;
+}
+alert("AI lagi bandingkan foto... 🤖");
+try{
+const imgBaru=await muatGambar(URL.createObjectURL(file));
+const tandaBaru=tandaFoto(imgBaru);
+let terbaik=null,jarakTerbaik=1e18;
+for(const p of punyaFoto){
+const imgContoh=await muatGambar(p.photo);
+const tandaContoh=tandaFoto(imgContoh);
+let jarak=0;
+for(let i=0;i<tandaBaru.length;i+=4){
+jarak+=Math.abs(tandaBaru[i]-tandaContoh[i]);
+jarak+=Math.abs(tandaBaru[i+1]-tandaContoh[i+1]);
+jarak+=Math.abs(tandaBaru[i+2]-tandaContoh[i+2]);
+}
+if(jarak<jarakTerbaik){jarakTerbaik=jarak;terbaik=p;}
+}
+const mirip=Math.max(0,Math.round(100-jarakTerbaik/768/2.55));
+if(terbaik&&mirip>=55){
+addCart(terbaik.id);
+alert("Ketemu: "+terbaik.name+" ✅ mirip "+mirip+"%, masuk keranjang");
+}else{
+alert("Gak yakin bos, paling mirip cuma "+mirip+"%. Coba foto lebih dekat, mereknya penuhi layar.");
+}
+}catch(err){
+alert("Gagal baca foto, coba lagi bos.");
+}
+e.target.value="";
  }
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
