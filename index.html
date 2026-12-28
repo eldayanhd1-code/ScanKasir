@@ -835,3 +835,146 @@ badge.style.background=navigator.onLine?"#16a34a":"#dc2626";
 addEventListener("online",upd);addEventListener("offline",upd);upd();
 })();
 </script>
+<script>
+(function(){
+// sembunyikan menu bawah lama
+document.querySelectorAll("nav,footer,div").forEach(el=>{
+const t=el.textContent||"";
+if(t.includes("Kasir")&&t.includes("Produk")&&t.includes("Laporan")&&t.includes("Akun")&&el.children.length<=6&&el.children.length>=4){
+el.style.display="none";
+}
+});
+const bar=document.createElement("div");
+bar.style="position:fixed;left:0;right:0;bottom:0;background:#000;color:#fff;display:flex;justify-content:space-around;align-items:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:98;border-top:1px solid #222";
+bar.innerHTML=`
+<style>
+.ttItem{text-align:center;font-size:11px;color:#999;cursor:pointer;flex:1;position:relative}
+.ttItem .ic{font-size:24px;display:block;line-height:1.1}
+.ttItem.on{color:#fff;font-weight:700}
+.ttBadge{position:absolute;top:-4px;right:18%;background:#fe2c55;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}
+.ttPlus{flex:1;text-align:center;cursor:pointer}
+.ttPlus span{display:inline-block;background:#fff;color:#000;font-size:26px;font-weight:800;line-height:1;padding:5px 20px 8px;border-radius:10px;box-shadow:-4px 0 0 #25f4ee,4px 0 0 #fe2c55}
+</style>
+<div class="ttItem on" data-p="kasir"><span class="ic">🏠</span>Kasir</div>
+<div class="ttItem" data-p="produk"><span class="ic">🛍️</span>Produk<span class="ttBadge" id="ttDot" style="display:none">•</span></div>
+<div class="ttPlus" id="ttPlus"><span>+</span></div>
+<div class="ttItem" data-p="laporan"><span class="ic">💬</span>Laporan<span class="ttBadge" id="ttBadge">99+</span></div>
+<div class="ttItem" data-p="akun"><span class="ic">👤</span>Akun</div>`;
+document.body.appendChild(bar);
+document.body.style.paddingBottom="76px";
+
+bar.querySelectorAll(".ttItem").forEach(i=>{
+i.onclick=()=>{
+bar.querySelectorAll(".ttItem").forEach(x=>x.classList.remove("on"));
+i.classList.add("on");
+if(i.dataset.p==="laporan")document.getElementById("ttBadge").style.display="none";
+showPage(i.dataset.p);
+};
+});
+document.getElementById("ttPlus").onclick=()=>{
+bar.querySelectorAll(".ttItem").forEach(x=>x.classList.remove("on"));
+bar.querySelector('[data-p="kasir"]').classList.add("on");
+showPage("kasir");
+};
+})();
+</script>
+<script>
+(function(){
+const akun=document.getElementById("page-akun");
+akun.innerHTML=`
+<style>
+#sk{margin:-14px -14px 0;background:#eef2f7;min-height:100vh;padding-bottom:96px;font-family:sans-serif}
+#skHead{background:linear-gradient(135deg,#312e81,#0f766e);color:#fff;padding:22px 18px 54px;border-radius:0 0 28px 28px}
+#skRow{display:flex;align-items:center;gap:14px}
+#skAva{width:70px;height:70px;min-width:70px;border-radius:22px;background:#ffffff2b;border:2px solid #ffffff55;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#skAva img{width:100%;height:100%;object-fit:cover}
+#skName{font-size:21px;font-weight:800}
+#skSub{opacity:.85;font-size:13px}
+#skSaldo{background:#fff;margin:-38px 16px 0;border-radius:20px;padding:18px;box-shadow:0 10px 28px #312e8126;position:relative}
+#skSaldo small{color:#64748b}
+#skOmzet{font-size:28px;font-weight:800;color:#312e81}
+.skCard{background:#fff;margin:14px 16px 0;border-radius:20px;padding:18px;box-shadow:0 2px 10px #0001}
+.skGrid{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:22px 8px;font-size:13px}
+.skGrid .ic{width:52px;height:52px;margin:0 auto 6px;border-radius:16px;background:#eef2ff;font-size:25px;display:flex;align-items:center;justify-content:center}
+.skGrid small{color:#0f766e;display:block}
+.skMenu div{display:flex;justify-content:space-between;align-items:center;padding:16px 2px;border-bottom:1px solid #eef2f7;cursor:pointer}
+.skMenu div:last-child{border:0}
+</style>
+<div id="sk">
+<div id="skHead"><div id="skRow">
+<div id="skAva">?</div>
+<div><div id="skName">Toko Saya</div>
+<div id="skSub">ScanKasir • Akun Pemilik</div></div>
+</div></div>
+
+<div id="skSaldo"><small>Omzet tercatat</small>
+<div id="skOmzet">Rp0</div>
+<small id="skMasuk">Uang masuk Rp0 • Keluar Rp0</small></div>
+
+<div class="skCard"><div class="skGrid">
+<div onclick="showPage('kasir')"><div class="ic">🧾</div>Kasir<small>Scan & jual</small></div>
+<div onclick="showPage('produk')"><div class="ic">📦</div>Produk<small>Stok & harga</small></div>
+<div onclick="showPage('laporan')"><div class="ic">📊</div>Laporan<small>Omzet harian</small></div>
+<div onclick="showPage('hutang')"><div class="ic">📒</div>Hutang<small>Catatan piutang</small></div>
+<div id="skListHP"><div class="ic">📱</div>List HP<small>HP tersambung</small></div>
+<div onclick="showPage('kasir')"><div class="ic">▦</div>QR Toko<small>Tampilkan QR</small></div>
+</div></div>
+
+<div class="skCard skMenu">
+<div><span>🎨 Tema Tampilan</span><span>›</span></div>
+<div style="border:0;padding-top:0"><select id="skTheme" style="width:100%;padding:12px;border-radius:10px">
+<option value="">Default</option><option value="glass">Liquid Glass</option>
+<option value="material">Material You</option><option value="terminal">Terminal</option>
+<option value="drawn">Hand-drawn</option><option value="y2k">Y2K Chrome</option>
+<option value="bauhaus">Bauhaus</option><option value="pixel">Pixel Art</option>
+<option value="aurora">Aurora Gradient</option><option value="vapor">Vaporwave</option>
+<option value="manga">Manga</option></select></div>
+<div id="skSandi"><span>🔑 Ubah Sandi</span><span>›</span></div>
+<div><span>🏪 Nama Toko</span><span>›</span></div>
+<div style="border:0;padding-top:0"><input id="skStore" placeholder="Nama toko" style="width:100%;padding:12px;border-radius:10px;box-sizing:border-box"></div>
+<div><span>ℹ️ Tentang ScanKasir</span><span>›</span></div>
+<div onclick="auth.signOut()" style="color:#dc2626"><span>🚪 Keluar</span><span>›</span></div>
+</div>
+</div>`;
+
+const sel=document.getElementById("skTheme");
+sel.value=localStorage.getItem("skTheme")||"";
+sel.onchange=()=>{document.body.dataset.theme=sel.value;localStorage.setItem("skTheme",sel.value)};
+
+// List HP
+document.getElementById("skListHP").onclick=async()=>{
+const u=auth.currentUser;if(!u)return alert("Belum login");
+const snap=await db.collection("users").doc(u.uid).collection("devices").get();
+let teks="📱 HP tersambung:\n\n";
+snap.forEach(d=>{teks+="• "+(d.data().nama||"HP")+"\n"});
+alert(teks||"Belum ada HP tercatat");
+};
+
+// Ubah sandi
+document.getElementById("skSandi").onclick=async()=>{
+const u=auth.currentUser;if(!u)return alert("Belum login");
+const lama=prompt("Sandi lama:");if(!lama)return;
+const baru=prompt("Sandi baru (minimal 6 karakter):");
+if(!baru||baru.length<6)return alert("Sandi baru minimal 6 karakter");
+try{
+await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,lama));
+await u.updatePassword(baru);alert("✅ Sandi berhasil diubah");
+}catch(e){alert("Gagal: "+e.message)}
+};
+
+setInterval(()=>{
+const toko=(document.getElementById("storeTitle")?.textContent||"").trim();
+if(toko&&toko!=="ScanKasir"){
+document.getElementById("skName").textContent=toko;
+const ava=document.getElementById("skAva");
+const foto=localStorage.getItem("skFotoProfil");
+ava.innerHTML=foto?`<img src="${foto}">`:toko.charAt(0).toUpperCase();
+}
+if(typeof transactions!=="undefined"&&Array.isArray(transactions)){
+const rp="Rp"+transactions.reduce((s,t)=>s+(t.total||0),0).toLocaleString("id-ID");
+document.getElementById("skOmzet").textContent=rp;
+document.getElementById("skMasuk").textContent="Uang masuk "+rp+" • Keluar Rp0";
+}
+},1000);
+})();
+</script>
