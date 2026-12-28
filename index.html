@@ -547,3 +547,82 @@ localStorage.setItem("skTheme",sel.value);
 };
 })();
  </script>
+<script>
+(function(){
+const akun=document.getElementById("page-akun");
+const prof=document.createElement("div");
+prof.innerHTML=`
+<style>
+#profHead{background:#ffcc00;margin:-14px -14px 14px;padding:18px 16px 22px;border-radius:0 0 24px 24px}
+#profToggle{display:flex;background:#eab308;border-radius:12px;padding:4px;width:280px;margin:0 auto 18px}
+#profToggle button{flex:1;border:0;padding:10px;border-radius:9px;background:transparent;font-weight:600}
+#profToggle button.on{background:#fef9c3}
+#profRow{display:flex;align-items:center;gap:14px}
+#profAva{width:74px;height:74px;border-radius:50%;background:#38bdf8;color:#fff;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #fff;overflow:hidden}
+#profAva img{width:100%;height:100%;object-fit:cover}
+#profName{font-size:20px;font-weight:800}
+.profPill{border:1.5px solid #854d0e;background:transparent;border-radius:99px;padding:7px 14px;font-weight:700;margin:8px 6px 0 0}
+.profGrid{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:14px}
+.profGrid div{cursor:pointer}
+.profGrid .ic{font-size:30px}
+.profGrid small{color:#0284c7;display:block}
+.profMenu div{display:flex;justify-content:space-between;padding:16px 4px;border-bottom:1px solid #eee;cursor:pointer;font-size:16px}
+</style>
+<div id="profHead">
+<div id="profToggle">
+<button class="on" onclick="this.classList.add('on');this.nextElementSibling.classList.remove('on')">Personal</button>
+<button onclick="this.classList.add('on');this.previousElementSibling.classList.remove('on')">Bisnis</button>
+</div>
+<div id="profRow">
+<div id="profAva">?</div>
+<div>
+<div id="profName">username ›</div>
+<button class="profPill" onclick="showPage('kasir')">▦ QR TOKO ›</button>
+<button class="profPill">🛡️ Kasir Aman ›</button>
+</div></div></div>
+
+<div class="card"><b>Upgrade ScanKasir Premium</b><br>
+<span style="font-size:18px">Laporan & stok tanpa batas</span></div>
+
+<div class="card"><div class="profGrid">
+<div onclick="showPage('laporan')"><div class="ic">💰</div>Omzet<small id="profOmzet">Rp0</small></div>
+<div onclick="showPage('produk')"><div class="ic">📦</div>Produk<small>Kelola stok</small></div>
+<div onclick="showPage('kasir')"><div class="ic">🛒</div>Kasir<small>Mulai jualan</small></div>
+<div onclick="showPage('laporan')"><div class="ic">📊</div>Laporan<small>Lihat rekap</small></div>
+<div onclick="showPage('hutang')"><div class="ic">📒</div>Hutang<small>Catat bon</small></div>
+<div onclick="showPage('akun')"><div class="ic">🎨</div>Style UI<small>Ganti tema</small></div>
+</div></div>
+
+<div class="card" style="display:flex;justify-content:space-around;text-align:center">
+<div>⬇️ Uang Masuk<br><b id="profMasuk">Rp0</b></div>
+<div>⬆️ Uang Keluar<br><b>Rp0</b></div>
+</div>
+
+<div class="card profMenu">
+<div onclick="showPage('produk')"><span>🧾 Produk Saya</span><span>›</span></div>
+<div onclick="showPage('laporan')"><span>🎟️ Riwayat Transaksi</span><span>›</span></div>
+<div><span>⚙️ Pengaturan</span><span>›</span></div>
+<div><span>ℹ️ Info Umum</span><span>›</span></div>
+<div><span>🤖 Ahdrix AI siap membantu!</span><span>›</span></div>
+</div>`;
+akun.prepend(prof);
+
+function updateProf(){
+const u=(window.auth&&auth.currentUser)||null;
+const email=u?u.email:"";
+const username=email?email.split("@")[0]:"username";
+document.getElementById("profName").textContent=username+" ›";
+const ava=document.getElementById("profAva");
+const foto=localStorage.getItem("skFotoProfil");
+ava.innerHTML=foto?`<img src="${foto}">`:username.charAt(0).toUpperCase();
+if(window.transaksi&&Array.isArray(transaksi)){
+const total=transaksi.reduce((s,t)=>s+(t.total||0),0);
+const rp="Rp"+total.toLocaleString("id-ID");
+document.getElementById("profOmzet").textContent=rp;
+document.getElementById("profMasuk").textContent=rp;
+}
+}
+updateProf();
+setInterval(updateProf,2000);
+})();
+</script>
