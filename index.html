@@ -1043,3 +1043,22 @@ body[data-theme="vapor"] .ttPlus span{background:#ec4899;color:#fff;box-shadow:-
 document.head.appendChild(st);
 })();
 </script>
+<script>
+setInterval(()=>{
+// sembunyikan tulisan stok di daftar produk
+document.querySelectorAll("#page-produk *").forEach(el=>{
+if(el.children.length===0&&/stok/i.test(el.textContent))el.style.display="none";
+});
+// sembunyikan kolom isi stok pas tambah/edit produk
+document.querySelectorAll("input").forEach(i=>{
+if(/stok|stock/i.test(i.placeholder||"")||/stok|stock/i.test(i.id||""))i.style.display="none";
+});
+document.querySelectorAll("label").forEach(l=>{
+if(/stok/i.test(l.textContent))l.style.display="none";
+});
+// stok dianggap selalu ada, biar gak ditolak pas jualan
+if(typeof products!=="undefined"&&Array.isArray(products)){
+products.forEach(p=>{p.stock=99999;p.stok=99999});
+}
+},800);
+</script>
