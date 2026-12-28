@@ -1128,3 +1128,38 @@ if(/tambah produk|edit produk/i.test(b.textContent))b.style.display="none";
 },600);
 })();
 </script>
+<script>
+setInterval(()=>{
+const page=document.getElementById("page-produk");
+if(!page)return;
+
+// 1. kolom Stok: isi 99999 lalu sembunyikan permanen
+page.querySelectorAll("input").forEach(i=>{
+if((i.placeholder||"").toLowerCase()==="stok"){
+i.value="99999";i.style.display="none";
+}
+});
+
+// 2. Harga jual dobel: sisakan satu, buang yang isinya 99999
+const harga=[...page.querySelectorAll("input")].filter(i=>(i.placeholder||"").toLowerCase()==="harga jual");
+harga.forEach((i,idx)=>{
+if(idx>0||i.value==="99999"){i.value="";i.style.display="none"}
+else i.style.display="";
+});
+
+// 3. harga di daftar produk dimunculkan lagi
+if(typeof products!=="undefined"&&Array.isArray(products)){
+page.querySelectorAll("*").forEach(el=>{
+if(el.children.length!==0)return;
+const p=products.find(x=>(x.name||x.nama)===el.textContent.trim());
+if(p&&!el.dataset.harga){
+el.dataset.harga="1";
+const s=document.createElement("div");
+s.textContent="Rp"+(p.price||p.harga||0).toLocaleString("id-ID");
+s.style="color:#16a34a;font-weight:700;font-size:14px";
+el.after(s);
+}
+});
+}
+},700);
+</script>
