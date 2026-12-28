@@ -120,6 +120,8 @@ messagingSenderId:"856524374004",
 appId:"1:856524374004:web:b5ad58307f8d72367bc3a1"
 });
 const auth=firebase.auth(),db=firebase.firestore();
+ db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e));
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 let user=null,products=[],transactions=[],cart={},isRegister=false,editId=null,scanner=null,scanMode="kasir";
 const $=id=>document.getElementById(id);
 const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
@@ -821,3 +823,15 @@ alert("✅ Sandi berhasil diubah");
 }
 })();
  </script>
+<script>
+(function(){
+const badge=document.createElement("div");
+badge.style="position:fixed;top:8px;right:8px;z-index:999;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;color:#fff";
+document.body.appendChild(badge);
+function upd(){
+badge.textContent=navigator.onLine?"🟢 Online":"🔴 Offline, data kesimpen di HP";
+badge.style.background=navigator.onLine?"#16a34a":"#dc2626";
+}
+addEventListener("online",upd);addEventListener("offline",upd);upd();
+})();
+</script>
