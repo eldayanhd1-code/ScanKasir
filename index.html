@@ -67,6 +67,8 @@ nav button.on{color:#16a34a}
 <div class="card">
 <h3 id="formTitle">Tambah Produk</h3>
 <input id="pBarcode" placeholder="Barcode">
+ <input id="fotoProduk" type="file" accept="image/*" capture="environment" onchange="bacaFoto(event)">
+<img id="previewFoto" style="width:90px;border-radius:10px;display:none;margin-top:6px">
 <button class="btn2" style="width:100%" onclick="startScan('produk')">📷 Scan Barcode Produk</button>
 <input id="pName" placeholder="Nama produk">
 <div class="row">
@@ -198,6 +200,21 @@ o.start();o.stop(ctx.currentTime+0.12);
 }catch(e){}
 if(navigator.vibrate)navigator.vibrate(60);
  }
+ function bacaFoto(e){
+const file=e.target.files[0];
+if(!file)return;
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement("canvas");
+const skala=Math.min(1,300/img.width);
+c.width=img.width*skala;c.height=img.height*skala;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+window.fotoBaru=c.toDataURL("image/jpeg",0.7);
+$("previewFoto").src=window.fotoBaru;
+$("previewFoto").style.display="block";
+};
+img.src=URL.createObjectURL(file);
+ }
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
 if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
@@ -238,14 +255,14 @@ $("kasirMsg").textContent="Berhasil. Kembalian "+rp(paid-total);
 function renderProduk(){
 const list=filtered($("searchProduk").value);
 $("produkList").innerHTML=list.map(p=>`
-<div class="item"><div><b>${p.name}</b>
+<div class="item"><div>${p.photo?'<img src="'+p.photo+'" style="width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px">':''}<b>${p.name}</b>
 <div class="small">${p.barcode} • modal ${rp(p.cost)} • jual ${rp(p.price)} • stok ${p.stock}</div></div>
 <div class="row" style="flex:0"><button class="btn2" onclick="editProduct('${p.id}')">Edit</button>
 <button class="danger" onclick="delProduct('${p.id}')">Hapus</button></div></div>`).join("")||'<p class="small">Belum ada produk.</p>';
 }
 async function saveProduct(){
 const data={barcode:$("pBarcode").value.trim(),name:$("pName").value.trim(),
-cost:Number($("pCost").value)||0,price:Number($("pPrice").value)||0,stock:Number($("pStock").value)||0};
+cost:Number($("pCost").value)||0,price:Number($("pPrice").value)||0,stock:Number($("pStock").value)||0,photo:window.fotoBaru||""};
 if(!data.name||!data.price)return alert("Nama dan harga jual wajib diisi");
 if(editId)await userRef().collection("products").doc(editId).update(data);
 else await userRef().collection("products").add(data);
