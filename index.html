@@ -188,10 +188,20 @@ $("kasirList").innerHTML=list.map(p=>`
 <button class="btn2" onclick="addCart('${p.id}')">+ Keranjang</button></div>`).join("")||'<p class="small">Produk belum ada, tambah di menu Produk.</p>';
 renderCart();
 }
+ function beep(){
+try{
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=1200;g.gain.value=0.15;
+o.connect(g);g.connect(ctx.destination);
+o.start();o.stop(ctx.currentTime+0.12);
+}catch(e){}
+if(navigator.vibrate)navigator.vibrate(60);
+ }
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
 if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
-cart[id]=(cart[id]||0)+1;renderCart();
+cart[id]=(cart[id]||0)+1;beep();renderCart();
 }
 function setQty(id,v){
 const p=products.find(x=>x.id===id);
