@@ -1045,37 +1045,7 @@ document.head.appendChild(st);
 </script>
 <script>
 setInterval(()=>{
-// sembunyikan tulisan stok di daftar produk
-document.querySelectorAll("#page-produk *").forEach(el=>{
-if(el.children.length===0&&/stok/i.test(el.textContent))el.style.display="none";
-});
-// sembunyikan kolom isi stok pas tambah/edit produk
-document.querySelectorAll("input").forEach(i=>{
-if(/stok|stock/i.test(i.placeholder||"")||/stok|stock/i.test(i.id||""))i.style.display="none";
-});
-document.querySelectorAll("label").forEach(l=>{
-if(/stok/i.test(l.textContent))l.style.display="none";
-});
-// stok dianggap selalu ada, biar gak ditolak pas jualan
-if(typeof products!=="undefined"&&Array.isArray(products)){
-products.forEach(p=>{p.stock=99999;p.stok=99999});
-}
-},800);
-</script>
-<script>
-setInterval(()=>{
-const nums=document.querySelectorAll("#page-produk input[type=number]");
-if(nums.length>=2){
-const stok=nums[0]; // kolom kiri = stok
-if(stok.value!=="99999"){
-stok.value="99999";
-stok.dispatchEvent(new Event("input",{bubbles:true}));
-}
-stok.style.display="none";
-}
-},500);
-</script>
-<script>
+
 (function(){
 let modeEdit=false;
 
@@ -1405,19 +1375,6 @@ const menu=document.getElementById("menuPremium");
 if(menu&&menu.parentElement){
 menu.parentElement.style.flexWrap="wrap";
 }
-// 3. semua kolom 99999 disembunyikan total
-document.querySelectorAll("input").forEach(i=>{
-if(i.value==="99999"||(i.placeholder||"").toLowerCase()==="stok"){
-i.value="99999";i.style.display="none";i.style.flex="0 0 0";i.style.width="0";i.style.padding="0";i.style.border="none";
-}
-});
-// 4. stok susu beruang 99997 juga jadi ∞
-document.querySelectorAll("*").forEach(el=>{
-if(el.children.length===0&&/stok 9999\d$/.test(el.textContent.trim()))
-el.textContent=el.textContent.replace(/stok 9999\d$/,"stok ∞")});
-},500);
-setTimeout(()=>{if(typeof gambarBaru==="function")gambarBaru()},800);
-</script>
 
 <style>
 #menuPremium{background:radial-gradient(120% 100% at 50% 0%,#2e1065 0%,#0f0f1a 65%)!important;border:1px solid #f59e0b!important;border-radius:24px!important;padding:20px 16px!important;margin-top:16px!important;box-shadow:0 0 0 4px rgba(245,158,11,.15),0 18px 40px rgba(0,0,0,.5)!important;color:#fff!important}
@@ -1470,3 +1427,124 @@ gambarBaru();
 },600);
 setTimeout(gambarBaru,700);
 </script>
+<script>
+setInterval(()=>{
+document.querySelectorAll("#page-produk input").forEach(i=>{
+const ph=(i.placeholder||"").toLowerCase();
+if(ph.includes("stok")){
+i.value="99999";
+i.style.setProperty("display","none","important");
+}
+if(ph.includes("harga jual")){
+i.style.removeProperty("display");
+if(i.value==="99999")i.value="";
+}
+});
+if(typeof products!=="undefined"&&Array.isArray(products))
+products.forEach(p=>{p.stock=99999;p.stok=99999;});
+},800);
+</script>
+<style>
+body{background:#0c0a09!important;color:#fafaf9!important}
+#skNav{background:rgba(28,25,23,.97)!important;border:1px solid #292524!important;border-radius:28px!important;margin:0 12px 12px!important;box-shadow:0 12px 32px rgba(0,0,0,.6)!important}
+.ttItem{color:#a8a29e!important}
+.ttItem.on{color:#facc15!important}
+#ttPlus span{background:linear-gradient(180deg,#facc15,#d97706)!important;color:#451a03!important;border-radius:50%!important;box-shadow:0 6px 18px rgba(217,119,6,.5)!important}
+input,select,textarea{background:#1c1917!important;color:#fafaf9!important;border:1px solid #292524!important;border-radius:16px!important}
+input::placeholder{color:#78716c!important}
+#page-gacha{display:none;padding:18px 14px 110px}
+#page-gacha .judulGacha{font-size:26px;font-weight:900;text-align:center;color:#facc15}
+#page-gacha .subGacha{text-align:center;color:#a8a29e;font-size:13px;margin:4px 0 16px}
+</style>
+<script>
+(function(){
+// 1. bikin halaman GACHA
+const hal=document.createElement("div");
+hal.id="page-gacha";
+hal.innerHTML=`<div class="judulGacha">🎰 GACHA TEMA</div>
+<div class="subGacha">Buka pack, kumpulin tema premiumnya!</div>
+<div id="isiGacha"></div>`;
+document.body.appendChild(hal);
+
+function pasang(){
+const menu=document.getElementById("menuPremium");
+const isi=document.getElementById("isiGacha");
+if(menu&&isi&&!isi.contains(menu))isi.appendChild(menu);
+if(document.getElementById("ttGacha"))return;
+const nav=document.getElementById("skNav");
+if(!nav)return;
+// 2. tombol GACHA di menu bawah, sebelum AKUN
+const b=document.createElement("div");
+b.className="ttItem";b.id="ttGacha";b.dataset.p="gacha";
+b.innerHTML=`<span class="ic">🎰</span>Gacha`;
+const akun=nav.querySelector('[data-p="akun"]');
+nav.insertBefore(b,akun);
+b.onclick=()=>{
+document.querySelectorAll('[id^="page-"]').forEach(p=>p.style.display="none");
+hal.style.display="block";
+nav.querySelectorAll(".ttItem").forEach(x=>x.classList.remove("on"));
+b.classList.add("on");
+if(typeof gambarBaru==="function")gambarBaru();
+window.scrollTo(0,0);
+};
+// 3. pencet menu lain = halaman gacha tutup
+nav.querySelectorAll(".ttItem").forEach(i=>{
+if(i!==b)i.addEventListener("click",()=>hal.style.display="none");
+});
+}
+setInterval(pasang,700);
+pasang();
+})();
+</script>
+<script>
+isDev=function(){
+const semua=(document.body.textContent||"").toLowerCase();
+if(semua.includes("akun pemilik"))return true;
+if(semua.includes("ahmadnurdiansyah"))return true;
+for(let i=0;i<localStorage.length;i++){
+const v=(localStorage.getItem(localStorage.key(i))||"").toLowerCase();
+if(v.includes("ahmadnurdiansyah")||v.includes("pemilik"))return true;
+}
+return false;
+};
+setInterval(()=>{
+const k=document.getElementById("koinBaru");
+if(k&&isDev()&&!k.textContent.includes("∞"))gambarBaru();
+},600);
+setTimeout(gambarBaru,800);
+</script>
+<style>
+#skNav{background:var(--navBg,#fff)!important;border:2px solid var(--navBatas,#111)!important;color:var(--navTeks,#111)!important}
+.ttItem{color:var(--navTeks,#111)!important;opacity:.55}
+.ttItem.on{color:var(--navAktif,#111)!important;opacity:1}
+#ttPlus span{background:var(--navAktif,#facc15)!important;color:var(--navBg,#111)!important}
+</style>
+<script>
+const WARNA_NAV={
+"":{bg:"#ffffff",batas:"#111827",teks:"#111827",aktif:"#111827"},
+biru:{bg:"#ffffff",batas:"#bfdbfe",teks:"#1e3a8a",aktif:"#2563eb"},
+oranye:{bg:"#ffffff",batas:"#fed7aa",teks:"#7c2d12",aktif:"#ea580c"},
+coklat:{bg:"#fffbeb",batas:"#d97706",teks:"#451a03",aktif:"#92400e"},
+pink:{bg:"#ffffff",batas:"#fbcfe8",teks:"#831843",aktif:"#ec4899"},
+ungu:{bg:"#1e1033",batas:"#9333ea",teks:"#c084fc",aktif:"#e9d5ff"},
+spyfamily:{bg:"#ffffff",batas:"#99f6e4",teks:"#134e4a",aktif:"#0f766e"},
+senja:{bg:"#ffffff",batas:"#fda4af",teks:"#881337",aktif:"#db2777"},
+naruto:{bg:"#111827",batas:"#ea580c",teks:"#fed7aa",aktif:"#fb923c"},
+demonslayer:{bg:"#022c22",batas:"#34d399",teks:"#a7f3d0",aktif:"#34d399"},
+dragonball:{bg:"#fffbeb",batas:"#f59e0b",teks:"#451a03",aktif:"#d97706"},
+sultan:{bg:"#1c1917",batas:"#d97706",teks:"#fde68a",aktif:"#facc15"},
+onepiece:{bg:"#fef3c7",batas:"#451a03",teks:"#451a03",aktif:"#b91c1c"}
+};
+function navIkutTema(){
+const w=WARNA_NAV[aktifBaru]||WARNA_NAV[""];
+const r=document.documentElement.style;
+r.setProperty("--navBg",w.bg);
+r.setProperty("--navBatas",w.batas);
+r.setProperty("--navTeks",w.teks);
+r.setProperty("--navAktif",w.aktif);
+}
+const pasangLama=pasangBaru;
+pasangBaru=function(id){pasangLama(id);navIkutTema();};
+navIkutTema();
+setInterval(navIkutTema,1000);
+ </script>
