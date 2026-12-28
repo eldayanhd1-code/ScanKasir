@@ -978,3 +978,68 @@ document.getElementById("skMasuk").textContent="Uang masuk "+rp+" • Keluar Rp0
 },1000);
 })();
 </script>
+<script>
+(function(){
+const plus=document.getElementById("ttPlus");
+if(plus)plus.parentElement.id="skNav";
+const st=document.createElement("style");
+st.textContent=`
+#skNav{transition:all .3s}
+body[data-theme=""] #skNav,body:not([data-theme]) #skNav{background:#fff!important;border-top:1px solid #e5e7eb}
+body[data-theme=""] .ttItem,body:not([data-theme]) .ttItem{color:#64748b}
+body[data-theme=""] .ttItem.on,body:not([data-theme]) .ttItem.on{color:#312e81}
+body[data-theme=""] .ttPlus span,body:not([data-theme]) .ttPlus span{background:#312e81;color:#fff;box-shadow:none;border-radius:14px}
+
+body[data-theme="manga"] #skNav{background:#fff!important;border-top:3px solid #000}
+body[data-theme="manga"] .ttItem{color:#000;font-weight:700}
+body[data-theme="manga"] .ttItem.on{text-decoration:underline;text-decoration-thickness:3px}
+body[data-theme="manga"] .ttPlus span{background:#fff;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;border-radius:4px}
+
+body[data-theme="bauhaus"] #skNav{background:#facc15!important;border-top:4px solid #000}
+body[data-theme="bauhaus"] .ttItem{color:#000;font-weight:800;text-transform:uppercase}
+body[data-theme="bauhaus"] .ttItem.on{color:#dc2626}
+body[data-theme="bauhaus"] .ttPlus span{background:#2563eb;color:#fff;border:3px solid #000;box-shadow:4px 4px 0 #dc2626;border-radius:0}
+
+body[data-theme="glass"] #skNav{background:#ffffff55!important;backdrop-filter:blur(16px);border-top:1px solid #ffffff88}
+body[data-theme="glass"] .ttItem{color:#334155}
+body[data-theme="glass"] .ttItem.on{color:#000;font-weight:800}
+body[data-theme="glass"] .ttPlus span{background:#ffffffaa;color:#000;box-shadow:none;border:1px solid #fff;border-radius:16px}
+
+body[data-theme="material"] #skNav{background:#f3edf7!important;border:0}
+body[data-theme="material"] .ttItem{color:#49454f}
+body[data-theme="material"] .ttItem.on{color:#21005d}
+body[data-theme="material"] .ttItem.on .ic{background:#e8def8;border-radius:99px;padding:2px 14px}
+body[data-theme="material"] .ttPlus span{background:#6750a4;color:#fff;box-shadow:none;border-radius:16px}
+
+body[data-theme="terminal"] #skNav{background:#000!important;border-top:1px solid #22c55e;font-family:monospace}
+body[data-theme="terminal"] .ttItem{color:#166534}
+body[data-theme="terminal"] .ttItem.on{color:#22c55e;text-shadow:0 0 8px #22c55e}
+body[data-theme="terminal"] .ttPlus span{background:#000;color:#22c55e;border:1px solid #22c55e;box-shadow:none;border-radius:0}
+
+body[data-theme="drawn"] #skNav{background:#fffbeb!important;border-top:2px dashed #78716c}
+body[data-theme="drawn"] .ttItem{color:#57534e;transform:rotate(-1deg)}
+body[data-theme="drawn"] .ttItem.on{color:#000;font-weight:800}
+body[data-theme="drawn"] .ttPlus span{background:#fef3c7;color:#000;border:2px solid #000;box-shadow:2px 2px 0 #000;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+
+body[data-theme="y2k"] #skNav{background:linear-gradient(180deg,#e0e7ff,#a5b4fc)!important;border-top:2px solid #fff}
+body[data-theme="y2k"] .ttItem{color:#3730a3;font-weight:700}
+body[data-theme="y2k"] .ttPlus span{background:linear-gradient(180deg,#fff,#94a3b8);color:#000;box-shadow:0 3px 8px #0005;border-radius:99px}
+
+body[data-theme="pixel"] #skNav{background:#1e1b4b!important;border-top:4px solid #facc15;font-family:monospace}
+body[data-theme="pixel"] .ttItem{color:#a5b4fc}
+body[data-theme="pixel"] .ttItem.on{color:#facc15}
+body[data-theme="pixel"] .ttPlus span{background:#facc15;color:#000;box-shadow:4px 4px 0 #000;border-radius:0}
+
+body[data-theme="aurora"] #skNav{background:linear-gradient(90deg,#134e4a,#312e81,#701a75)!important;border:0}
+body[data-theme="aurora"] .ttItem{color:#cbd5e1}
+body[data-theme="aurora"] .ttItem.on{color:#fff;text-shadow:0 0 10px #2dd4bf}
+body[data-theme="aurora"] .ttPlus span{background:#ffffff22;color:#fff;box-shadow:0 0 14px #2dd4bf88;border:1px solid #ffffff66;border-radius:16px}
+
+body[data-theme="vapor"] #skNav{background:linear-gradient(90deg,#2e1065,#831843)!important;border-top:2px solid #22d3ee}
+body[data-theme="vapor"] .ttItem{color:#f9a8d4}
+body[data-theme="vapor"] .ttItem.on{color:#22d3ee;text-shadow:2px 2px 0 #ec4899}
+body[data-theme="vapor"] .ttPlus span{background:#ec4899;color:#fff;box-shadow:-4px 0 0 #22d3ee,4px 0 0 #a855f7;border-radius:6px}
+`;
+document.head.appendChild(st);
+})();
+</script>
