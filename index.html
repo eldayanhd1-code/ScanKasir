@@ -626,3 +626,111 @@ updateProf();
 setInterval(updateProf,2000);
 })();
 </script>
+<script>
+(function(){
+const akun=document.getElementById("page-akun");
+akun.innerHTML=`
+<style>
+#dana{margin:-14px -14px 0;background:#f4f6f8;min-height:100vh;padding-bottom:90px}
+#danaHead{background:#ffcc00;padding:16px 16px 26px}
+#danaToggle{display:flex;background:#e5b800;border-radius:12px;padding:4px;width:300px;margin:0 auto 20px}
+#danaToggle button{flex:1;border:0;padding:11px;border-radius:9px;background:transparent;font-size:16px}
+#danaToggle button.on{background:#fef9c3;font-weight:600}
+#danaRow{display:flex;align-items:center;gap:14px}
+#danaAva{width:78px;height:78px;min-width:78px;border-radius:50%;background:linear-gradient(180deg,#7dd3fc,#0284c7);color:#fff;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#danaAva img{width:100%;height:100%;object-fit:cover}
+#danaName{font-size:20px;font-weight:700}
+.danaPill{border:1.5px solid #a16207;background:transparent;border-radius:99px;padding:8px 14px;font-weight:700;margin:10px 6px 0 0}
+.danaPill.dark{background:#713f12;color:#fff;border-color:#713f12}
+.danaCard{background:#fff;margin:12px;border-radius:14px;padding:16px;box-shadow:0 1px 6px #0001}
+.danaGrid{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;gap:20px 8px}
+.danaGrid .ic{font-size:34px}
+.danaGrid small{color:#0284c7;display:block;margin-top:2px}
+.danaMenu div{display:flex;justify-content:space-between;align-items:center;padding:17px 4px;border-bottom:1px solid #eee;font-size:16px;cursor:pointer}
+.danaMenu div:last-child{border:0}
+</style>
+<div id="dana">
+<div id="danaHead">
+<div id="danaToggle">
+<button class="on" onclick="this.classList.add('on');this.nextElementSibling.classList.remove('on')">Personal</button>
+<button onclick="this.classList.add('on');this.previousElementSibling.classList.remove('on')">Bisnis</button>
+</div>
+<div id="danaRow">
+<div id="danaAva">?</div>
+<div>
+<div id="danaName">username ›</div>
+<button class="danaPill" onclick="showPage('kasir')">▦ QR TOKO ›</button>
+<button class="danaPill dark">🛡️ Proteksi Xtra ›</button>
+</div></div></div>
+
+<div class="danaCard" style="display:flex;justify-content:space-between;align-items:center">
+<div>🔒 <b>PREMIUM</b><br><small>Upgrade ScanKasir Premium, nikmati</small><br>
+<span style="font-size:18px">Limit produk hingga 20rb</span></div><span>›</span></div>
+
+<div class="danaCard"><div class="danaGrid">
+<div onclick="showPage('laporan')"><div class="ic">💰</div>Omzet<small id="danaOmzet">Rp0</small></div>
+<div onclick="showPage('hutang')"><div class="ic">🔄</div>Kasir Cicil<small>Pay Later</small></div>
+<div onclick="showPage('produk')"><div class="ic">➕</div>ScanKasir+<small>Untung Harian!</small></div>
+<div onclick="showPage('laporan')"><div class="ic">🎯</div>Target Toko<small>Buat impian!</small></div>
+<div onclick="showPage('akun')"><div class="ic">👨‍👩‍👧</div>Rek. Keluarga<small>Aktivasi Yuk!</small></div>
+<div onclick="showPage('produk')"><div class="ic">🏆</div>Stok Emas<small>Mulai Inves Yuk</small></div>
+</div></div>
+
+<div class="danaCard" style="display:flex;justify-content:space-around">
+<div>🟢 Uang Masuk<br><b id="danaMasuk">Rp0</b></div>
+<div>🟠 Uang Keluar<br><b>Rp0</b></div>
+</div>
+
+<div class="danaCard danaMenu">
+<div onclick="showPage('kasir')"><span>▦ Bikin QRIS usahamu. Gratis!</span><span>›</span></div>
+<div onclick="showPage('hutang')"><span>🧾 My Bills</span><span>›</span></div>
+<div><span>🎨 Koleksi Skin</span><span>›</span></div>
+<div style="border:0;padding-top:0">
+<select id="themeSel2" style="width:100%;padding:12px">
+<option value="">Default</option><option value="glass">Liquid Glass</option>
+<option value="material">Material You</option><option value="terminal">Terminal</option>
+<option value="drawn">Hand-drawn</option><option value="y2k">Y2K Chrome</option>
+<option value="bauhaus">Bauhaus</option><option value="pixel">Pixel Art</option>
+<option value="aurora">Aurora Gradient</option><option value="vapor">Vaporwave</option>
+<option value="manga">Manga</option></select></div>
+<div onclick="showPage('laporan')"><span>🎟️ Voucher Promo</span><span>›</span></div>
+<div><span>⚙️ Pengaturan</span><span>›</span></div>
+<div style="border:0;padding-top:0"><input id="danaStore" placeholder="Nama toko" style="width:100%;padding:12px"></div>
+<div><span>ℹ️ Info Umum</span><span>›</span></div>
+<div><span>🤖 AHDRI siap membantu!<br><small>Yuk ngobrol untuk mendapatkan bantuan.</small></span><span>›</span></div>
+<div onclick="auth.signOut()" style="color:#dc2626"><span>🚪 Keluar</span><span>›</span></div>
+</div>
+</div>`;
+
+const sel=document.getElementById("themeSel2");
+sel.value=localStorage.getItem("skTheme")||"";
+sel.onchange=()=>{document.body.dataset.theme=sel.value;localStorage.setItem("skTheme",sel.value)};
+
+function upd(){
+const u=(window.auth&&auth.currentUser)||null;
+const username=u&&u.email?u.email.split("@")[0]:"username";
+document.getElementById("danaName").textContent=username+" ›";
+const foto=localStorage.getItem("skFotoProfil");
+document.getElementById("danaAva").innerHTML=foto?`<img src="${foto}">`:username.charAt(0).toUpperCase();
+if(window.transaksi&&Array.isArray(transaksi)){
+const rp="Rp"+transaksi.reduce((s,t)=>s+(t.total||0),0).toLocaleString("id-ID");
+document.getElementById("danaOmzet").textContent=rp;
+document.getElementById("danaMasuk").textContent=rp;
+}}
+upd();setInterval(upd,2000);
+})();
+ </script>
+ <script>
+setInterval(()=>{
+const toko=(document.getElementById("storeTitle")?.textContent||"").trim();
+if(!toko||toko==="ScanKasir")return;
+["profName","danaName"].forEach(id=>{
+const el=document.getElementById(id);
+if(el)el.textContent=toko+" ›";
+});
+["profAva","danaAva"].forEach(id=>{
+const el=document.getElementById(id);
+if(el&&!el.querySelector("img"))el.textContent=toko.charAt(0).toUpperCase();
+});
+},1000);
+ </script>
