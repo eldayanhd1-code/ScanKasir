@@ -1315,3 +1315,32 @@ new MutationObserver(pindahTutup).observe(document.body,{childList:true,subtree:
 pindahTutup();
 })();
 </script>
+<script>
+(function(){
+let riwayat=JSON.parse(localStorage.getItem("wpRiwayatHarga")||"{}");
+function cekLama(){
+ document.querySelectorAll("[data-d]").forEach(inp=>{
+  const kartu=inp.closest("div[style*='border:1px']");
+  if(!kartu)return;
+  const k=inp.dataset.d;
+  const harga=(kartu.textContent.match(/Rp[\d.]+/)||[""])[0];
+  if(!riwayat[k]||riwayat[k].harga!==harga){
+   riwayat[k]={harga:harga,waktu:Date.now()};
+   localStorage.setItem("wpRiwayatHarga",JSON.stringify(riwayat));
+  }
+  const hari=(Date.now()-riwayat[k].waktu)/86400000;
+  if(hari>=30&&!kartu.querySelector(".tandaLama")){
+   kartu.style.background="#fff8d6";
+   kartu.style.borderColor="#e6b800";
+   const t=document.createElement("div");
+   t.className="tandaLama";
+   t.textContent="⚠️ Harga belum diubah "+Math.floor(hari)+" hari, cek lagi siapa tau naik";
+   t.style.cssText="margin-top:10px;color:#8a6d00;font-weight:bold;font-size:14px";
+   kartu.appendChild(t);
+  }
+ });
+}
+new MutationObserver(cekLama).observe(document.body,{childList:true,subtree:true});
+cekLama();
+})();
+    </script>
