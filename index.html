@@ -32,6 +32,7 @@ nav button.on{color:#16a34a}
 #reader{width:100%;border-radius:12px;overflow:hidden}
 .qty{width:64px!important;text-align:center}
 </style>
+ <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
 <header>🧾 <span id="storeTitle">ScanKasir</span></header>
@@ -301,10 +302,38 @@ if(r&&r.querySelector("video")&&!document.getElementById("btnKenali")){
 const b=document.createElement("button");
 b.id="btnKenali";b.textContent="Kenali Merek";
 b.style.cssText="width:100%;padding:14px;margin-top:8px;font-size:16px";
-b.onclick=kenaliDariScan;
+b.onclick=kenaliPintar;
 r.after(b);
 }
 },500);
+ async function kenaliPintar(){
+const video=document.querySelector("video");
+if(!video||!video.videoWidth){alert("Buka Scan Barcode dulu bos");return;}
+alert("Lagi baca tulisan merek... 🔍");
+const c=document.createElement("canvas");
+c.width=video.videoWidth;c.height=video.videoHeight;
+c.getContext("2d").drawImage(video,0,0);
+try{
+const hasil=await Tesseract.recognize(c,"eng");
+const teks=hasil.data.text.toUpperCase().replace(/[^A-Z0-9 ]/g," ");
+const rapat=teks.replace(/ /g,"");
+let terbaik=null,skorTerbaik=0;
+for(const p of products){
+const kata=p.name.toUpperCase().replace(/[^A-Z0-9 ]/g," ").split(" ").filter(k=>k.length>=3);
+if(!kata.length)continue;
+let cocok=0;
+for(const k of kata){if(rapat.includes(k))cocok++;}
+const skor=cocok/kata.length;
+if(skor>skorTerbaik){skorTerbaik=skor;terbaik=p;}
+}
+if(terbaik&&skorTerbaik>=0.5){
+addCart(terbaik.id);
+alert("Ketemu dari tulisan: "+terbaik.name+" ✅ masuk keranjang");
+}else{
+alert("Tulisan yang kebaca: "+teks.trim().slice(0,80)+"\nBelum cocok sama produk mana pun bos");
+}
+}catch(e){alert("Gagal baca tulisan, coba lagi bos");}
+ }
 function addCart(id){
 const p=products.find(x=>x.id===id);if(!p)return;
 if((cart[id]||0)>=p.stock)return alert("Stok habis / tidak cukup");
