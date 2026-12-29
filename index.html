@@ -1355,7 +1355,7 @@ cekLama();
 (function(){
 let lewati=false;
 function jalan(){
-const plus=[...document.querySelectorAll("button")].filter(e=>e.textContent.trim()==="+"&&e.id!=="plusKu").forEach(e=>e.style.visibility="hidden");
+ [...document.querySelectorAll("button")].filter(e=>e.textContent.trim()==="+"&&e.id!=="plusKu").forEach(e=>e.style.visibility="hidden");
 if(!document.getElementById("plusKu")){
   const plus=document.createElement("button");
   plus.id="plusKu";plus.textContent="+";
@@ -1371,14 +1371,9 @@ if(!document.getElementById("plusKu")){
 <button id="mTimer" style="padding:14px 18px;border:0;border-radius:999px;background:#fff;color:#0a8a5f;font-weight:bold;box-shadow:0 4px 14px #0004">⏱️ Timer Masak</button>
  document.body.appendChild(menu);
 
- plus.addEventListener("click",e=>{
-  if(lewati){lewati=false;return;}
-  e.stopPropagation();e.preventDefault();
-  menu.style.display=menu.style.display==="flex"?"none":"flex";
- },true);
 
  menu.querySelector("#mKasir").onclick=()=>{
-  menu.style.display="none";lewati=true;plus.click();
+menu.style.display="none";lewati=true;[...document.querySelectorAll("button")].find(e=>e.textContent.includes("Kasir")&&!e.id)?.click();
  };
  menu.querySelector("#mTimer").onclick=()=>{
   menu.style.display="none";
