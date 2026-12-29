@@ -257,7 +257,7 @@ jarak+=Math.abs(tandaBaru[i+2]-tandaContoh[i+2]);
 }
 if(jarak<jarakTerbaik){jarakTerbaik=jarak;terbaik=p;}
 }
-const mirip=Math.max(0,Math.round(100-jarakTerbaik/768/2.55));
+const mirip=Math.max(0,Math.round(100-jarakTerbaik/3072/2.55));
 if(terbaik&&mirip>=55){
 addCart(terbaik.id);
 alert("Ketemu: "+terbaik.name+" ✅ mirip "+mirip+"%, masuk keranjang");
@@ -287,7 +287,7 @@ jarak+=Math.abs(tandaBaru[i+2]-tandaContoh[i+2]);
 }
 if(jarak<jarakTerbaik){jarakTerbaik=jarak;terbaik=p;}
 }
-const mirip=Math.max(0,Math.round(100-jarakTerbaik/768/2.55));
+const mirip=Math.max(0,Math.round(100-jarakTerbaik/3072/2.55));
 if(terbaik&&mirip>=55){
 addCart(terbaik.id);
 alert("Ketemu: "+terbaik.name+" mirip "+mirip+"%, masuk keranjang.");
