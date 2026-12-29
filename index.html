@@ -1365,7 +1365,7 @@ function jalan(){
  menu.innerHTML=`
  <button id="mKasir" style="padding:14px 18px;border:0;border-radius:999px;background:#0a8a5f;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">🛒 Kasir</button>
  <button id="mMama" style="padding:14px 18px;border:0;border-radius:999px;background:#25D366;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">📱 Tanya Mama</button>
- <button id="mRiwayat" style="padding:14px 18px;border:0;border-radius:999px;background:#fff;color:#0a8a5f;font-weight:bold;box-shadow:0 4px 14px #0004">🧾 Riwayat & Renteng</button>`;
+<button id="mTimer" style="padding:14px 18px;border:0;border-radius:999px;background:#fff;color:#0a8a5f;font-weight:bold;box-shadow:0 4px 14px #0004">⏱️ Timer Masak</button>
  document.body.appendChild(menu);
 
  plus.addEventListener("click",e=>{
@@ -1377,11 +1377,25 @@ function jalan(){
  menu.querySelector("#mKasir").onclick=()=>{
   menu.style.display="none";lewati=true;plus.click();
  };
- menu.querySelector("#mRiwayat").onclick=()=>{
+ menu.querySelector("#mTimer").onclick=()=>{
   menu.style.display="none";
-  const r=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Riwayat")&&!x.id);
-  if(r)r.click();
- };
+  const m=prompt("Berapa menit bos?\nMie rebus 3, telur rebus 8, kopi 4");
+  if(!m)return;
+  const menit=parseFloat(m.replace(",","."));
+  if(!menit)return;
+  alert("Timer "+menit+" menit jalan ⏱️");
+  setTimeout(()=>{
+    const a=new (window.AudioContext||window.webkitAudioContext)();
+    [0,400,800].forEach(t=>{
+      const o=a.createOscillator(),g=a.createGain();
+      o.connect(g);g.connect(a.destination);
+      o.frequency.value=880;
+      o.start(a.currentTime+t/1000);
+      o.stop(a.currentTime+t/1000+0.3);
+    });
+    alert("⏰ Waktunya angkat bos! Udah "+menit+" menit");
+  },menit*60000);
+};
  menu.querySelector("#mMama").onclick=()=>{
   menu.style.display="none";
   let no=localStorage.getItem("wpNoMama");
