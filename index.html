@@ -1191,3 +1191,77 @@ document.head.appendChild(st);
 })();
 </script>
 <script>
+(function(){
+let hist=JSON.parse(localStorage.getItem("wpHist")||"{}");
+let isi=JSON.parse(localStorage.getItem("wpIsi")||"{}");
+const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const harga=p=>p.price??p.harga??0;
+const kunci=p=>p.barcode||p.id||p.name;
+
+function catat(){
+ if(typeof products==="undefined")return;
+ let berubah=false;
+ products.forEach(p=>{
+  const k=kunci(p),h=harga(p);
+  if(!hist[k])hist[k]=[];
+  const terakhir=hist[k][hist[k].length-1];
+  if(!terakhir||terakhir.h!==h){
+   hist[k].push({h:h,t:Date.now()});
+   berubah=true;
+  }
+ });
+ if(berubah)localStorage.setItem("wpHist",JSON.stringify(hist));
+}
+setInterval(catat,2000);catat();
+
+const btn=document.createElement("button");
+btn.textContent="📈 Riwayat & Renteng";
+btn.style.cssText="position:fixed;right:14px;bottom:92px;z-index:9998;background:#0a8a5f;color:#fff;border:0;border-radius:999px;padding:13px 16px;font-weight:bold;box-shadow:0 4px 14px #0004";
+document.body.appendChild(btn);
+
+const box=document.createElement("div");
+box.style.cssText="position:fixed;inset:0;z-index:9999;background:#0008;display:none;align-items:flex-end";
+box.innerHTML=`<div style="background:#fff;width:100%;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:20px">
+<h3 style="margin-top:0">📈 Riwayat & Harga Renteng/Dus</h3>
+<input id="hrCari" placeholder="Cari nama produk..." style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;box-sizing:border-box">
+<div id="hrList" style="margin-top:12px"></div>
+<button id="hrTutup" style="width:100%;padding:14px;border:0;border-radius:12px;background:#eee;font-weight:bold;margin-top:14px">Tutup</button>
+</div>`;
+document.body.appendChild(box);
+
+function tampil(){
+ const q=box.querySelector("#hrCari").value.toLowerCase();
+ const list=box.querySelector("#hrList");
+ if(typeof products==="undefined"||!products.length){list.innerHTML="Belum ada produk bos.";return}
+ list.innerHTML=products.filter(p=>(p.name||"").toLowerCase().includes(q)).map(p=>{
+  const k=kunci(p),h=harga(p);
+  const r=isi[k]?.r||10,d=isi[k]?.d||40;
+  const riwayat=(hist[k]||[]).slice().reverse().map(x=>
+   `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #eee"><span>${new Date(x.t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</span><b>${rp(x.h)}</b></div>`).join("");
+  return `<div style="border:1px solid #e5e5e5;border-radius:16px;padding:14px;margin-bottom:12px">
+  <b style="font-size:17px">${p.name}</b>
+  <div style="font-size:24px;color:#0a8a5f;font-weight:bold;margin:6px 0">${rp(h)} <small style="font-size:13px;color:#777">/ pcs</small></div>
+  <div style="background:#eef8f3;border-radius:12px;padding:10px;line-height:1.9">
+   1 renteng isi <input data-r="${k}" type="number" value="${r}" style="width:52px;padding:5px;border:1px solid #ccc;border-radius:8px"> = <b>${rp(h*r)}</b><br>
+   1 dus isi <input data-d="${k}" type="number" value="${d}" style="width:52px;padding:5px;border:1px solid #ccc;border-radius:8px"> = <b>${rp(h*d)}</b>
+  </div>
+  <div style="margin-top:10px"><b>Riwayat harga</b>${riwayat||"<div>Baru tercatat sekarang</div>"}</div>
+  </div>`;
+ }).join("")||"Produk gak ketemu bos.";
+
+ list.querySelectorAll("[data-r],[data-d]").forEach(inp=>{
+  inp.onchange=()=>{
+   const k=inp.dataset.r||inp.dataset.d;
+   isi[k]=isi[k]||{r:10,d:40};
+   if(inp.dataset.r)isi[k].r=Math.max(1,+inp.value||1);
+   else isi[k].d=Math.max(1,+inp.value||1);
+   localStorage.setItem("wpIsi",JSON.stringify(isi));
+   tampil();
+  };
+ });
+}
+btn.onclick=()=>{catat();box.style.display="flex";tampil()};
+box.querySelector("#hrTutup").onclick=()=>box.style.display="none";
+box.querySelector("#hrCari").oninput=tampil;
+})();
+     </script>
