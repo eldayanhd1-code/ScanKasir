@@ -1366,11 +1366,8 @@ if(!document.getElementById("plusKu")){
 }
 const menu=document.createElement("div");menu.id="menuKu";
  menu.style.cssText="position:fixed;right:16px;bottom:240px;z-index:10001;display:none;flex-direction:column;gap:10px;align-items:flex-end";
- menu.innerHTML='
- <button id="mKasir" style="padding:14px 18px;border:0;border-radius:999px;background:#0a8a5f;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">🛒 Kasir</button>
- <button id="mMama" style="padding:14px 18px;border:0;border-radius:999px;background:#25D366;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">📱 Tanya Mama</button>
-<button id="mTimer" style="padding:14px 18px;border:0;border-radius:999px;background:#fff;color:#0a8a5f;font-weight:bold;box-shadow:0 4px 14px #0004">⏱️ Timer Masak</button>
-';
+menu.innerHTML='<button id="mKasir">Kasir</button><button id="mMama">Mama</button><button id="mTimer">Timer</button>';
+
  document.body.appendChild(menu);
 
  menu.querySelector("#mKasir").onclick=()=>{
