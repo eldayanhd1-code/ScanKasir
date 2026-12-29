@@ -1355,11 +1355,14 @@ cekLama();
 (function(){
 let lewati=false;
 function jalan(){
- const plus=[...document.querySelectorAll("button,a,div,span")].find(e=>e.textContent.trim()==="+"&&e.offsetWidth>30&&e.offsetWidth<100);
- if(!plus||plus.dataset.pindah)return;
- plus.dataset.pindah="1";
- plus.style.cssText="position:fixed;right:16px;bottom:165px;z-index:10001;width:62px;height:62px;border-radius:50%;background:#0a8a5f;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0005;cursor:pointer";
-
+const plus=[...document.querySelectorAll("button")].filter(e=>e.textContent.trim()==="+"&&e.id!=="plusKu").forEach(e=>e.style.visibility="hidden");
+if(!document.getElementById("plusKu")){
+  const plus=document.createElement("button");
+  plus.id="plusKu";plus.textContent="+";
+  plus.style.cssText="position:fixed;right:18px;bottom:150px;width:58px;height:58px;border-radius:50%;background:#0a8a5f;color:#fff;font-size:32px;border:0;z-index:9998;box-shadow:0 4px 14px #0005";
+  plus.onclick=e=>{e.stopPropagation();menu.style.display=menu.style.display==="flex"?"none":"flex"};
+  document.body.appendChild(plus);
+}
  const menu=document.createElement("div");
  menu.style.cssText="position:fixed;right:16px;bottom:240px;z-index:10001;display:none;flex-direction:column;gap:10px;align-items:flex-end";
  menu.innerHTML=`
