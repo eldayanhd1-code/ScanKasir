@@ -1302,3 +1302,16 @@ new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true}
 pasang();
 })();
 </script>
+<script>
+(function(){
+function pindahTutup(){
+ const t=document.getElementById("hrTutup");
+ if(!t||t.dataset.pindah)return;
+ t.dataset.pindah="1";
+ t.textContent="✕ Tutup";
+ t.style.cssText="position:fixed;top:14px;right:14px;z-index:10000;width:auto;padding:11px 16px;border:0;border-radius:999px;background:#d33;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0005;margin:0";
+}
+new MutationObserver(pindahTutup).observe(document.body,{childList:true,subtree:true});
+pindahTutup();
+})();
+</script>
