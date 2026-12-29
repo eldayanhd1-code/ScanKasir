@@ -1366,11 +1366,10 @@ if(!document.getElementById("plusKu")){
 }
 const menu=document.createElement("div");menu.id="menuKu";
  menu.style.cssText="position:fixed;right:16px;bottom:240px;z-index:10001;display:none;flex-direction:column;gap:10px;align-items:flex-end";
-menu.innerHTML='<button id="mKasir">Kasir</button><button id="mMama">Mama</button><button id="mTimer">Timer</button>';
+menu.innerHTML='<button id="mKasir">🛒 Kasir</button><button id="mMama">👩 Mama</button><button id="mTimer">⏰ Timer</button>';
 
  document.body.appendChild(menu);
- [...menu.querySelectorAll("button")].forEach(b=>b.style.cssText="display:block;width:140px;padding:14px;border:0;border-bottom:1px solid #eee;background:#fff;font-size:16px;text-align:left");
-
+[...menu.querySelectorAll("button")].forEach(b=>b.style.cssText="display:block;width:150px;padding:14px;border:0;border-bottom:1px solid #15803d;background:#16a34a;color:#fff;font-size:16px;text-align:left");
  menu.querySelector("#mKasir").onclick=()=>{
 menu.style.display="none";lewati=true;[...document.querySelectorAll("button")].find(e=>e.textContent.includes("Kasir")&&!e.id)?.click();
  };
