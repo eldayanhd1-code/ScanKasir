@@ -1265,3 +1265,40 @@ box.querySelector("#hrTutup").onclick=()=>box.style.display="none";
 box.querySelector("#hrCari").oninput=tampil;
 })();
      </script>
+<script>
+(function(){
+let modal=JSON.parse(localStorage.getItem("wpModal")||"{}");
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+
+function pasang(){
+ document.querySelectorAll("[data-d]").forEach(inpDus=>{
+  const kartu=inpDus.closest("div[style*='border:1px']");
+  if(!kartu||kartu.querySelector(".boxModal"))return;
+  const k=inpDus.dataset.d;
+  const hargaJual=parseInt((kartu.textContent.match(/Rp([\d.]+)/)||[])[1]?.replace(/\./g,""))||0;
+
+  const div=document.createElement("div");
+  div.className="boxModal";
+  div.style.cssText="background:#fff7e6;border-radius:12px;padding:10px;margin-top:10px;line-height:1.9";
+  div.innerHTML=`Harga beli 1 dus Rp <input type="number" placeholder="50000" value="${modal[k]||""}" style="width:95px;padding:6px;border:1px solid #ccc;border-radius:8px">
+  <div class="hasilModal"></div>`;
+  kartu.appendChild(div);
+
+  const inp=div.querySelector("input"),hasil=div.querySelector(".hasilModal");
+  function hitung(){
+   const beli=+inp.value||0,isi=Math.max(1,+inpDus.value||1);
+   if(!beli){hasil.innerHTML="<small style='color:#888'>Isi harga belinya, nanti modal per pcs keluar</small>";return}
+   const modalPcs=beli/isi,untung=hargaJual-modalPcs;
+   hasil.innerHTML=`Modal 1 pcs: <b>${rp(modalPcs)}</b><br>
+   Untung 1 pcs: <b style="color:${untung>=0?"#0a8a5f":"#d33"}">${rp(untung)}</b><br>
+   Untung 1 dus: <b style="color:${untung>=0?"#0a8a5f":"#d33"}">${rp(untung*isi)}</b>`;
+  }
+  inp.onchange=()=>{modal[k]=+inp.value||0;localStorage.setItem("wpModal",JSON.stringify(modal));hitung()};
+  inp.oninput=hitung;
+  hitung();
+ });
+}
+new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
+pasang();
+})();
+</script>
