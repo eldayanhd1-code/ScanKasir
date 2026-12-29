@@ -1318,6 +1318,7 @@ pindahTutup();
 <script>
 (function(){
 let riwayat=JSON.parse(localStorage.getItem("wpRiwayatHarga")||"{}");
+function simpan(){localStorage.setItem("wpRiwayatHarga",JSON.stringify(riwayat));}
 function cekLama(){
  document.querySelectorAll("[data-d]").forEach(inp=>{
   const kartu=inp.closest("div[style*='border:1px']");
@@ -1325,8 +1326,7 @@ function cekLama(){
   const k=inp.dataset.d;
   const harga=(kartu.textContent.match(/Rp[\d.]+/)||[""])[0];
   if(!riwayat[k]||riwayat[k].harga!==harga){
-   riwayat[k]={harga:harga,waktu:Date.now()};
-   localStorage.setItem("wpRiwayatHarga",JSON.stringify(riwayat));
+   riwayat[k]={harga:harga,waktu:Date.now()};simpan();
   }
   const hari=(Date.now()-riwayat[k].waktu)/86400000;
   if(hari>=30&&!kartu.querySelector(".tandaLama")){
@@ -1334,13 +1334,20 @@ function cekLama(){
    kartu.style.borderColor="#e6b800";
    const t=document.createElement("div");
    t.className="tandaLama";
-   t.textContent="⚠️ Harga belum diubah "+Math.floor(hari)+" hari, cek lagi siapa tau naik";
-   t.style.cssText="margin-top:10px;color:#8a6d00;font-weight:bold;font-size:14px";
+   t.innerHTML=`<div style="color:#8a6d00;font-weight:bold;font-size:14px">⚠️ Harga belum diubah ${Math.floor(hari)} hari, cek lagi siapa tau naik</div>
+   <button style="width:100%;padding:11px;border:0;border-radius:11px;background:#e6b800;color:#fff;font-weight:bold;margin-top:9px">✓ Harga masih sama</button>`;
+   t.style.marginTop="10px";
    kartu.appendChild(t);
+   t.querySelector("button").onclick=()=>{
+    riwayat[k].waktu=Date.now();simpan();
+    kartu.style.background="#fff";
+    kartu.style.borderColor="#e3e3e3";
+    t.remove();
+   };
   }
  });
 }
 new MutationObserver(cekLama).observe(document.body,{childList:true,subtree:true});
 cekLama();
 })();
-    </script>
+</script>
