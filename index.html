@@ -1351,3 +1351,52 @@ new MutationObserver(cekLama).observe(document.body,{childList:true,subtree:true
 cekLama();
 })();
 </script>
+<script>
+(function(){
+let lewati=false;
+function jalan(){
+ const plus=[...document.querySelectorAll("button,div")].find(e=>e.textContent.trim()==="+"&&e.children.length===0);
+ if(!plus||plus.dataset.pindah)return;
+ plus.dataset.pindah="1";
+ plus.style.cssText="position:fixed;right:16px;bottom:96px;z-index:10001;width:62px;height:62px;border-radius:50%;background:#0a8a5f;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0005;cursor:pointer";
+
+ const menu=document.createElement("div");
+ menu.style.cssText="position:fixed;right:16px;bottom:170px;z-index:10001;display:none;flex-direction:column;gap:10px;align-items:flex-end";
+ menu.innerHTML=`
+ <button id="mKasir" style="padding:14px 18px;border:0;border-radius:999px;background:#0a8a5f;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">🛒 Kasir</button>
+ <button id="mMama" style="padding:14px 18px;border:0;border-radius:999px;background:#25D366;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">📱 Tanya Mama</button>
+ <button id="mRiwayat" style="padding:14px 18px;border:0;border-radius:999px;background:#fff;color:#0a8a5f;font-weight:bold;box-shadow:0 4px 14px #0004">🧾 Riwayat & Renteng</button>`;
+ document.body.appendChild(menu);
+
+ plus.addEventListener("click",e=>{
+  if(lewati){lewati=false;return;}
+  e.stopPropagation();e.preventDefault();
+  menu.style.display=menu.style.display==="flex"?"none":"flex";
+ },true);
+
+ menu.querySelector("#mKasir").onclick=()=>{
+  menu.style.display="none";lewati=true;plus.click();
+ };
+ menu.querySelector("#mRiwayat").onclick=()=>{
+  menu.style.display="none";
+  const r=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Riwayat")&&!x.id);
+  if(r)r.click();
+ };
+ menu.querySelector("#mMama").onclick=()=>{
+  menu.style.display="none";
+  let no=localStorage.getItem("wpNoMama");
+  if(!no){
+   no=prompt("Nomor WA mama? Contoh: 081234567890");
+   if(!no)return;
+   no=no.replace(/\D/g,"").replace(/^0/,"62");
+   localStorage.setItem("wpNoMama",no);
+  }
+  const barang=prompt("Mau nanya harga apa?");
+  if(!barang)return;
+  window.open("https://wa.me/"+no+"?text="+encodeURIComponent("Ma, "+barang+" harganya berapa? 😄"),"_blank");
+ };
+}
+new MutationObserver(jalan).observe(document.body,{childList:true,subtree:true});
+jalan();
+})();
+  </script>
