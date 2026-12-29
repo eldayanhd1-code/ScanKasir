@@ -227,10 +227,11 @@ img.src=src;
 }
 function tandaFoto(img){
 const c=document.createElement("canvas");
-c.width=16;c.height=16;
+c.width=32;c.height=32;
 const x=c.getContext("2d");
-x.drawImage(img,0,0,16,16);
-return Array.from(x.getImageData(0,0,16,16).data);
+const s=Math.min(img.width,img.height)*0.75;
+x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,32,32);
+return Array.from(x.getImageData(0,0,32,32).data);
 }
 async function kameraAI2(e){
 const file=e.target.files[0];
