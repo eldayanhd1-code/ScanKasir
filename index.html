@@ -1369,6 +1369,7 @@ const menu=document.createElement("div");menu.id="menuKu";
 menu.innerHTML='<button id="mKasir">Kasir</button><button id="mMama">Mama</button><button id="mTimer">Timer</button>';
 
  document.body.appendChild(menu);
+ [...menu.querySelectorAll("button")].forEach(b=>b.style.cssText="display:block;width:140px;padding:14px;border:0;border-bottom:1px solid #eee;background:#fff;font-size:16px;text-align:left");
 
  menu.querySelector("#mKasir").onclick=()=>{
 menu.style.display="none";lewati=true;[...document.querySelectorAll("button")].find(e=>e.textContent.includes("Kasir")&&!e.id)?.click();
