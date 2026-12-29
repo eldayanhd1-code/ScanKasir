@@ -1389,6 +1389,7 @@ menu.style.display="none";lewati=true;[...document.querySelectorAll("button")].f
       o.start(a.currentTime+t/1000);
       o.stop(a.currentTime+t/1000+0.3);
     });
+   speechSynthesis.speak(new SpeechSynthesisUtterance('Bos, waktunya angkat'));
     alert("⏰ Waktunya angkat bos! Udah "+menit+" menit");
   },menit*60000);
 };
