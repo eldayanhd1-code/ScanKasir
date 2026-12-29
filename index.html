@@ -1355,6 +1355,7 @@ cekLama();
 (function(){
 let lewati=false;
 function jalan(){
+ if(document.getElementById("menuKu"))return;
  [...document.querySelectorAll("button")].filter(e=>e.textContent.trim()==="+"&&e.id!=="plusKu").forEach(e=>e.style.visibility="hidden");
 if(!document.getElementById("plusKu")){
   const plus=document.createElement("button");
@@ -1363,7 +1364,7 @@ if(!document.getElementById("plusKu")){
   plus.onclick=e=>{e.stopPropagation();menu.style.display=menu.style.display==="flex"?"none":"flex"};
   document.body.appendChild(plus);
 }
- const menu=document.createElement("div");
+const menu=document.createElement("div");menu.id="menuKu";
  menu.style.cssText="position:fixed;right:16px;bottom:240px;z-index:10001;display:none;flex-direction:column;gap:10px;align-items:flex-end";
  menu.innerHTML=`
  <button id="mKasir" style="padding:14px 18px;border:0;border-radius:999px;background:#0a8a5f;color:#fff;font-weight:bold;box-shadow:0 4px 14px #0004">🛒 Kasir</button>
