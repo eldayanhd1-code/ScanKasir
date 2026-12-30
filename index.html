@@ -1670,3 +1670,15 @@ document.addEventListener('click',function(e){
  cek();setInterval(cek,15000);
 })();
 </script>
+<script>
+setTimeout(function(){
+ const el=[...document.querySelectorAll('div')]
+  .find(x=>x.textContent.includes('cek update'));
+ if(!el)return;
+ el.style.top='74px';
+ el.onclick=function(){
+   el.textContent='↻ ngecek...';
+   setTimeout(()=>location.href=location.pathname+'?v='+Date.now(),800);
+ };
+},500);
+</script>
