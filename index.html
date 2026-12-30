@@ -1583,3 +1583,22 @@ document.addEventListener('click',function(e){
  window.scrollTo(0,0);
 },true);
 </script>
+<script>
+document.addEventListener('click',function(e){
+ const el=e.target.closest('button,a,div,span');
+ if(!el)return;
+ const teks=(el.innerText||'').trim();
+ // cuma tombol Laporan di menu bawah
+ if(teks!=='Laporan' && !teks.endsWith('\nLaporan'))return;
+ if(el.closest('section') && teks.includes('Omzet'))return;
+
+ // cari kotak Laporan di Pengaturan, klik itu
+ const kotak=[...document.querySelectorAll('div,button,a')]
+   .find(x=>(x.innerText||'').includes('Omzet harian'));
+ if(kotak){
+   e.preventDefault();
+   e.stopPropagation();
+   kotak.click();
+ }
+},true);
+</script>
