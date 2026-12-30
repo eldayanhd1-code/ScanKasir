@@ -1642,3 +1642,31 @@ document.addEventListener('click',function(e){
  cek();setInterval(cek,15000);
 })();
         </script>
+<script>
+(function(){
+ const lama=document.getElementById('timerRefresh');
+ if(lama)lama.remove();
+ const el=document.createElement('div');
+ el.style.cssText='position:fixed;top:8px;right:8px;z-index:9999;background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-size:12px';
+ el.textContent='↻ cek update';
+ document.body.appendChild(el);
+ let awal=null,hitung=null;
+ async function cek(){
+   try{
+     const r=await fetch(location.pathname+'?cek='+Date.now(),{cache:'no-store'});
+     const t=await r.text();
+     if(awal===null){awal=t;return;}
+     if(t!==awal && !hitung){
+       let sisa=10;
+       el.textContent='Update baru! ↻ '+sisa;
+       hitung=setInterval(function(){
+         sisa--;el.textContent='Update baru! ↻ '+sisa;
+         if(sisa<=0)location.href=location.pathname+'?v='+Date.now();
+       },1000);
+       el.onclick=function(){clearInterval(hitung);hitung=null;awal=t;el.textContent='↻ nanti aja';};
+     }
+   }catch(e){}
+ }
+ cek();setInterval(cek,15000);
+})();
+</script>
