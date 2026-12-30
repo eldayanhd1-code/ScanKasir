@@ -1564,3 +1564,22 @@ window.renderKasir=function(){
 renderKasir();
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){
+ const el=e.target.closest('button,a,div');
+ if(!el)return;
+ const teks=(el.innerText||'').trim();
+ if(!teks.includes('Laporan'))return;
+ if(teks.length>30)return;
+
+ const halaman=document.getElementById('laporan')||
+   document.getElementById('pageLaporan')||
+   document.getElementById('laporanPage');
+ if(!halaman)return;
+
+ document.querySelectorAll('section,.page,.halaman').forEach(x=>x.style.display='none');
+ halaman.style.display='block';
+ if(typeof renderLaporan==='function')renderLaporan();
+ window.scrollTo(0,0);
+},true);
+</script>
