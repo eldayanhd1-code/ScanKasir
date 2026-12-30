@@ -1411,3 +1411,70 @@ new MutationObserver(jalan).observe(document.body,{childList:true,subtree:true})
 jalan();
 })();
   </script>
+<style>
+body{background:#f3f6f4!important}
+header{background:linear-gradient(135deg,#063d2b,#0a8a5f)!important;padding:22px 18px!important;border-radius:0 0 24px 24px!important;font-size:24px!important}
+main{padding:16px 16px 110px!important}
+.card{border-radius:20px!important;padding:18px!important;margin-bottom:14px!important;box-shadow:0 4px 18px #0001!important}
+input{border:2px solid #dfe8e2!important;border-radius:14px!important;padding:14px!important;background:#fbfdfc!important}
+button{border-radius:14px!important}
+.btn{background:linear-gradient(135deg,#0a8a5f,#06b67f)!important;padding:15px!important;font-size:16px!important;box-shadow:0 4px 12px #0a8a5f44}
+.btn2{background:#e7f4ee!important;color:#0a8a5f!important;padding:14px!important}
+.danger{background:#ffe8e8!important;color:#d33!important;padding:14px!important}
+.item{background:#f7faf8;border:0!important;border-radius:14px;padding:12px!important;margin:8px 0}
+.big{color:#0a8a5f;font-size:30px!important}
+nav{box-shadow:0 -4px 18px #0002!important;border:0!important;padding:4px 0}
+nav button{color:#789;font-size:12px!important}
+nav button.on{color:#0a8a5f!important}
+#page-laporan .card:first-child{background:linear-gradient(135deg,#0a8a5f,#06b67f)!important;color:#fff}
+#page-laporan .card:first-child .big,#page-laporan .card:first-child .small{color:#fff!important}
+#plusKu{background:linear-gradient(135deg,#0a8a5f,#06b67f)!important;box-shadow:0 6px 18px #0a8a5f66!important}
+#menuKu button{border-radius:999px!important;margin-bottom:2px;box-shadow:0 4px 14px #0003}
+hr{border:0;border-top:1px solid #edf2ef;margin:18px 0}
+</style>
+<script>
+(function(){
+// menu Akun jadi Pengaturan
+const navAkun=document.querySelector('nav button[data-p="akun"]');
+if(navAkun)navAkun.innerHTML='⚙️<br>Pengaturan';
+
+// tambah Nomor WA Mama di Pengaturan
+const akun=document.getElementById('page-akun');
+if(akun&&!document.getElementById('waMamaCard')){
+ const c=document.createElement('div');c.className='card';c.id='waMamaCard';
+ c.innerHTML=`<h3>📱 Nomor WA Mama</h3>
+ <p class="small" id="waMamaTampil">${localStorage.getItem('wpNoMama')||'Belum diisi'}</p>
+ <button class="btn" id="waMamaBtn">Ganti Nomor WA Mama</button>`;
+ akun.appendChild(c);
+ c.querySelector('#waMamaBtn').onclick=()=>{
+  const n=prompt('Nomor WA mama? Contoh: 081234567890',localStorage.getItem('wpNoMama')||'');
+  if(!n)return;
+  const no=n.replace(/\D/g,'').replace(/^0/,'62');
+  localStorage.setItem('wpNoMama',no);
+  document.getElementById('waMamaTampil').textContent=no;
+  alert('Nomor WA mama tersimpan 📱');
+ };
+}
+
+// benerin Tanya Mama biar WA kebuka di APK
+function pasangMama(){
+ const b=document.getElementById('mMama');
+ if(!b||b.dataset.fix)return;
+ b.dataset.fix='1';
+ b.addEventListener('click',e=>{
+  e.stopImmediatePropagation();e.preventDefault();
+  document.getElementById('menuKu').style.display='none';
+  let no=localStorage.getItem('wpNoMama');
+  if(!no){
+   no=prompt('Nomor WA mama? Contoh: 081234567890');if(!no)return;
+   no=no.replace(/\D/g,'').replace(/^0/,'62');
+   localStorage.setItem('wpNoMama',no);
+  }
+  const barang=prompt('Mau nanya harga apa?');if(!barang)return;
+  location.href='https://wa.me/'+no+'?text='+encodeURIComponent('Ma, '+barang+' harganya berapa? 😄');
+ },true);
+}
+new MutationObserver(pasangMama).observe(document.body,{childList:true,subtree:true});
+pasangMama();
+})();
+</script>
