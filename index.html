@@ -1602,3 +1602,19 @@ document.addEventListener('click',function(e){
  }
 },true);
 </script>
+<div id="timerRefresh" style="position:fixed;top:8px;right:8px;z-index:9999;background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-size:12px">↻ 60</div>
+<script>
+(function(){
+ let sisa=60;
+ const el=document.getElementById('timerRefresh');
+ setInterval(function(){
+   sisa--;
+   el.textContent='↻ '+sisa;
+   if(sisa<=0){
+     location.href=location.pathname+'?v='+Date.now();
+   }
+ },1000);
+ // pencet timernya buat batalin
+ el.onclick=function(){sisa=999999;el.textContent='↻ mati';};
+})();
+</script>
