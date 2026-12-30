@@ -1511,3 +1511,39 @@ document.querySelectorAll('.ttItem').forEach(e=>{
 });
 })();
 </script>
+<style>
+#kasirList{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.produkKotak{background:#fff;border-radius:18px;padding:12px;box-shadow:0 4px 14px #0001;text-align:left}
+.produkKotak img,.produkKotak .tanpaFoto{width:100%;height:92px;object-fit:cover;border-radius:14px;background:#e7f4ee;display:flex;align-items:center;justify-content:center;font-size:40px}
+.produkKotak b{display:block;margin-top:10px;font-size:15px}
+.produkKotak .harga{color:#0a8a5f;font-weight:800;margin:3px 0}
+.produkKotak button{width:100%;background:#e7f4ee;color:#0a8a5f;padding:11px;margin-top:8px}
+</style>
+<script>
+(function(){
+// cari produk pindah ke atas, scan di bawahnya
+const cari=document.getElementById('searchKasir');
+const scanBtn=[...document.querySelectorAll('#page-kasir button')]
+ .find(b=>b.textContent.includes('Scan Barcode'));
+if(cari&&scanBtn){
+ cari.placeholder='🔍 Cari produk...';
+ scanBtn.parentElement.insertBefore(cari,scanBtn);
+}
+
+// produk jadi kotak 2 kolom, tampil semua
+window.renderKasir=function(){
+ const q=document.getElementById('searchKasir').value.trim();
+ const list=q?filtered(q):products;
+ document.getElementById('kasirList').innerHTML=list.map(p=>`
+ <div class="produkKotak">
+  ${p.photo?`<img src="${p.photo}">`:'<div class="tanpaFoto">📦</div>'}
+  <b>${p.name}</b>
+  <div class="harga">${rp(p.price)}</div>
+  <div class="small">Stok ${p.stock}</div>
+  <button onclick="addCart('${p.id}')">+ Keranjang</button>
+ </div>`).join('')||'<p class="small">Produk belum ada, tambah di menu Produk.</p>';
+ renderCart();
+};
+if(typeof products!=='undefined')renderKasir();
+})();
+</script>
