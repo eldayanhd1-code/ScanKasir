@@ -1478,3 +1478,36 @@ new MutationObserver(pasangMama).observe(document.body,{childList:true,subtree:t
 pasangMama();
 })();
 </script>
+<style>
+.card{border:0!important;box-shadow:0 4px 18px #0001!important}
+#skNav{background:#fff!important;border-top:0!important;box-shadow:0 -4px 18px #0002!important}
+.ttItem{color:#789!important;text-transform:none!important}
+.ttItem.on{color:#0a8a5f!important}
+.ttPlus span{background:linear-gradient(135deg,#0a8a5f,#06b67f)!important;color:#fff!important;border:0!important;border-radius:50%!important;width:52px;height:52px;line-height:52px!important;padding:0!important;box-shadow:0 6px 16px #0a8a5f55!important}
+#plusKu{border-radius:50%!important;bottom:168px!important}
+</style>
+<script>
+(function(){
+// matiin tema Bauhaus, balik Default
+localStorage.setItem('skTheme','');
+document.body.dataset.theme='';
+const sel=document.getElementById('themeSel');
+if(sel)sel.value='';
+
+// Akun jadi Pengaturan di menu bawah baru
+document.querySelectorAll('.ttItem').forEach(e=>{
+ if(e.dataset.p==='akun')e.innerHTML='<span class="ic">⚙️</span>Pengaturan';
+ if(e.dataset.p==='kasir')e.innerHTML='<span class="ic">🛒</span>Kasir';
+ if(e.dataset.p==='produk')e.innerHTML='<span class="ic">📦</span>Produk';
+ if(e.dataset.p==='laporan')e.innerHTML='<span class="ic">📈</span>Laporan';
+});
+
+// tombol Riwayat jangan nabrak Bayar
+[...document.querySelectorAll('button')].forEach(b=>{
+ if(b.textContent.includes('Riwayat & Renteng')){
+  b.style.bottom='92px';
+  b.style.right='86px';
+ }
+});
+})();
+</script>
