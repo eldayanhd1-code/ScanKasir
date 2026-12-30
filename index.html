@@ -1547,3 +1547,20 @@ window.renderKasir=function(){
 if(typeof products!=='undefined')renderKasir();
 })();
 </script>
+<script>
+(function(){
+const lama=window.renderKasir;
+window.renderKasir=function(){
+ const q=document.getElementById('searchKasir').value.trim();
+ if(q)return lama();
+ const semua=products;
+ // tampil 6 pertama aja
+ const asli=semua.slice();
+ products.splice(6);
+ lama();
+ products.length=0;
+ products.push(...asli);
+};
+renderKasir();
+})();
+</script>
