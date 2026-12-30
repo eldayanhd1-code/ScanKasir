@@ -1618,3 +1618,27 @@ document.addEventListener('click',function(e){
  el.onclick=function(){sisa=999999;el.textContent='↻ mati';};
 })();
 </script>
+<script>
+(function(){
+ const el=document.getElementById('timerRefresh');
+ if(el)el.click(); // matiin timer lama
+ let awal=null,hitung=null;
+ async function cek(){
+   try{
+     const r=await fetch(location.pathname+'?cek='+Date.now(),{cache:'no-store'});
+     const t=await r.text();
+     if(awal===null){awal=t;el.textContent='↻ cek update';return;}
+     if(t!==awal && !hitung){
+       let sisa=10;
+       el.textContent='Update baru! ↻ '+sisa;
+       hitung=setInterval(function(){
+         sisa--;el.textContent='Update baru! ↻ '+sisa;
+         if(sisa<=0)location.href=location.pathname+'?v='+Date.now();
+       },1000);
+       el.onclick=function(){clearInterval(hitung);hitung=null;awal=t;el.textContent='↻ nanti aja';};
+     }
+   }catch(e){}
+ }
+ cek();setInterval(cek,15000);
+})();
+        </script>
